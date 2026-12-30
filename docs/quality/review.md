@@ -4,7 +4,7 @@ A code review checks a change before it enters the main branch. It focuses on co
 
 ## Situation
 
-Use this guide for every pull request. The author supplies a goal, the changes, the evidence, and the risks. A reviewer reads the diff and the linked specification or decision record.
+Use this guide for pull requests and local changes that need a second look. The author supplies a goal, the changes, the evidence, and the risks. A reviewer reads the diff and the linked specification or decision record.
 
 ## Problem
 
@@ -29,7 +29,7 @@ Reviews become noisy when they repeat linter work. Shared chat history biases an
 - Does the code expose secrets, unsafe input handling, or new dependencies?
 - Does the design fit the existing architecture and decisions?
 - Are the documents, ADRs, and diagrams updated?
-- Is the diff small enough to review with care?
+- Are text helpers still free of MLX imports and model calls?
 
 The reviewer does not repeat work that a tool can do. Formatting, lint rules, and type errors belong to the gates.
 
