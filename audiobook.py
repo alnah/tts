@@ -25,6 +25,7 @@ import argparse
 import re
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -304,6 +305,55 @@ def load_reference(path: str | None, sample_rate: int) -> Any:
     return load_audio(path, sample_rate=sample_rate)
 
 
+def chunk_token_cap(chunk: str) -> int:
+    """Maximum codec tokens for one chunk.
+
+    Codec runs at 12.5 tokens/s and French speech is ~13 chars/s, so a chunk
+    needs roughly len(chunk) tokens. Cap at 2.2x plus margin: prevents the
+    degenerate loops that emit minutes of audio from one sentence.
+    """
+    return max(128, int(len(chunk) * 2.2) + 64)
+
+
+def synthesize_chunk(
+    part: Path,
+    chunk: str,
+    generate_chunk: Callable[[str, int], np.ndarray],
+    sample_rate: int,
+    overwrite: bool = False,
+    max_tokens: int | None = None,
+) -> tuple[np.ndarray, bool]:
+    """Return chunk audio from cache or generator, writing the cache file."""
+    if part.exists() and not overwrite:
+        data, _ = sf.read(part, dtype="float32")
+        return np.asarray(data, dtype=np.float32).reshape(-1), True
+    cap = max_tokens or chunk_token_cap(chunk)
+    data = np.asarray(generate_chunk(chunk, cap), dtype=np.float32).reshape(-1)
+    if not data.size:
+        raise ValueError(f"empty audio for chunk: {part.name}")
+    sf.write(part, data, sample_rate, subtype="PCM_16")
+    return data, False
+
+
+def concat_chunks(
+    chunks: list[tuple[np.ndarray, bool]],
+    sample_rate: int,
+    pause_seconds: float,
+    paragraph_pause_seconds: float,
+) -> np.ndarray:
+    """Concatenate chunk audio with inter-chunk and paragraph pauses."""
+    pause = np.zeros(int(pause_seconds * sample_rate), dtype=np.float32)
+    para_pause = np.zeros(int(paragraph_pause_seconds * sample_rate), dtype=np.float32)
+    segments: list[np.ndarray] = []
+    for data, para_break in chunks:
+        if segments:
+            segments.append(para_pause if para_break else pause)
+        segments.append(data)
+    if not segments:
+        return np.zeros(0, dtype=np.float32)
+    return np.concatenate(segments)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Long-form TTS with Qwen3-TTS (MLX).")
     parser.add_argument("input", type=Path, help="Input text or markdown file.")
@@ -378,42 +428,45 @@ def main() -> int:
     ref = load_reference(args.ref_audio, sample_rate)
     print(f"model={model_type} sample_rate={sample_rate} load={time.time() - t0:.1f}s")
 
-    segments: list[np.ndarray] = []
-    pause = np.zeros(int(args.pause * sample_rate), dtype=np.float32)
-    para_pause = np.zeros(int(args.paragraph_pause * sample_rate), dtype=np.float32)
+    def generate_chunk(chunk: str, max_tokens: int) -> np.ndarray:
+        results = list(
+            model.generate(
+                text=chunk,
+                voice=args.voice,
+                instruct=args.instruct,
+                lang_code=args.lang,
+                ref_audio=ref,
+                ref_text=args.ref_text if ref is not None else None,
+                temperature=args.temperature,
+                max_tokens=max_tokens,
+            )
+        )
+        pieces = [np.asarray(r.audio, dtype=np.float32).reshape(-1) for r in results]
+        return np.concatenate([p for p in pieces if p.size]) if pieces else np.zeros(0, np.float32)
+
+    synthesized: list[tuple[np.ndarray, bool]] = []
     audio_seconds = 0.0
     compute_seconds = 0.0
 
     for i, (chunk, para_break) in enumerate(chunks, 1):
         part = work_dir / f"{i:04d}.wav"
-        if part.exists() and not args.overwrite:
-            data, _ = sf.read(part, dtype="float32")
-            print(f"[{i:03d}/{len(chunks)}] cached {len(data) / sample_rate:5.1f}s")
-        else:
-            start = time.time()
-            # Codec runs at 12.5 tokens/s and French speech is ~13 chars/s, so a chunk
-            # needs roughly len(chunk) tokens. Cap at 2.2x plus margin: prevents the
-            # degenerate loops that emit minutes of audio from one sentence.
-            chunk_max_tokens = args.max_tokens or max(128, int(len(chunk) * 2.2) + 64)
-            results = list(
-                model.generate(
-                    text=chunk,
-                    voice=args.voice,
-                    instruct=args.instruct,
-                    lang_code=args.lang,
-                    ref_audio=ref,
-                    ref_text=args.ref_text if ref is not None else None,
-                    temperature=args.temperature,
-                    max_tokens=chunk_max_tokens,
-                )
+        start = time.time()
+        try:
+            data, cached = synthesize_chunk(
+                part,
+                chunk,
+                generate_chunk,
+                sample_rate,
+                overwrite=args.overwrite,
+                max_tokens=args.max_tokens,
             )
-            elapsed = time.time() - start
-            pieces = [np.asarray(r.audio, dtype=np.float32).reshape(-1) for r in results]
-            data = np.concatenate([p for p in pieces if p.size]) if pieces else np.zeros(0, np.float32)
-            if not data.size:
-                print(f"error: empty audio for chunk {i}", file=sys.stderr)
-                return 1
-            sf.write(part, data, sample_rate, subtype="PCM_16")
+        except ValueError:
+            print(f"error: empty audio for chunk {i}", file=sys.stderr)
+            return 1
+        elapsed = time.time() - start
+        if cached:
+            print(f"[{i:03d}/{len(chunks)}] cached {data.size / sample_rate:5.1f}s")
+        else:
             audio_seconds += data.size / sample_rate
             compute_seconds += elapsed
             rtf = (data.size / sample_rate) / elapsed if elapsed else 0.0
@@ -429,13 +482,9 @@ def main() -> int:
                 f"[{i:03d}/{len(chunks)}] {len(chunk):4d}ch -> {data.size / sample_rate:5.1f}s "
                 f"in {elapsed:5.1f}s (rtf {rtf:.2f}x, run avg {done:.2f}x)"
             )
-        if segments and para_break:
-            segments.append(para_pause)
-        elif segments:
-            segments.append(pause)
-        segments.append(data)
+        synthesized.append((data, para_break))
 
-    full = np.concatenate(segments)
+    full = concat_chunks(synthesized, sample_rate, args.pause, args.paragraph_pause)
     peak = float(np.max(np.abs(full))) if full.size else 0.0
     if peak > 0.99:
         full = full * (0.99 / peak)
