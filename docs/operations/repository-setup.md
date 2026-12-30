@@ -2,6 +2,16 @@
 
 GitHub stores these settings outside the repository. Run these steps after the first push. Repeat them when you create a repository from this template.
 
+## Current repository state
+
+`alnah/tts` is a private repository on GitHub Free. State as of 2026-12-30:
+
+- Labels created from `.github/labels.yml`.
+- Dependabot vulnerability alerts and automated security fixes enabled.
+- Branch protection and rulesets unavailable on private GitHub Free (`403 Upgrade to GitHub Pro or make this repository public`).
+- Private vulnerability reporting and secret scanning unavailable on private GitHub Free.
+- Local-only flow accepted: gates run through `bin/check` and the local `pre-push` hook, no server-side protection.
+
 ## Create a project from the template
 
 The repository is marked as a GitHub template. Create a new repository from it:
@@ -33,7 +43,9 @@ The workflows use `actions/checkout@v7`. Protect `main` with these rules:
 
 ## Plan limits
 
-On GitHub Free with a private repository, the branch protection API returns `403 Upgrade to GitHub Pro or make this repository public`. Choose one option: make the repository public, upgrade to GitHub Pro, or use the local-only flow with no server protection.
+On GitHub Free with a private repository, the branch protection API returns `403 Upgrade to GitHub Pro or make this repository public`. The local-only flow applies here: no server protection, `bin/check` and the local `pre-push` hook guard pushes.
+
+A public window does not keep the settings: switching the repository back to private disables branch protection, private vulnerability reporting, and secret scanning. Keep a public repository or upgrade to GitHub Pro to retain server-side rules.
 
 ## Labels
 
@@ -41,10 +53,11 @@ Create the labels in `.github/labels.yml`: `feature`, `bug`, `docs`, `security`,
 
 ## Security
 
-- Enable private vulnerability reporting in the Security settings.
-- Enable secret scanning and push protection when the plan includes them.
+- Enable private vulnerability reporting in the Security settings when available.
+- Enable secret scanning and push protection when available.
 - Keep the reporting steps in `SECURITY.md` current.
 - Add a security contact or team for private reports.
+- On private GitHub Free, report through a private channel or a direct contact instead of public issues.
 
 ## Documentation drift
 
