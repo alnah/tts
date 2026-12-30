@@ -6,31 +6,23 @@
 | Date | [YYYY-MM-DD] |
 | Deciders | [Names or roles] |
 
-## Situation
-
 [Describe the context, the constraints, and the forces that shape the decision.]
 
-## Problem
-
-### Alternatives considered
+## Alternatives considered
 
 | Alternative | Benefits | Drawbacks | Reason rejected |
 | --- | --- | --- | --- |
 | [Option] | [Benefit] | [Drawback] | [Reason] |
 
-## Response
-
 [State the decision in one or two sentences.]
 
-## Evaluation
-
-### Consequences
+## Consequences
 
 - [Positive consequence.]
 - [Cost or risk.]
 - [Follow-up action.]
 
-### Links
+## Links
 
 - Design document:
 - Specification:
