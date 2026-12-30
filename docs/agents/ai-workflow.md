@@ -47,9 +47,9 @@ Assistants can hide scope changes, add dependencies, or weaken checks when a pro
 
 ## Evaluation
 
-### Evidence and limits
+### Evidence
 
-Research gives mixed results on productivity. A controlled task with GitHub Copilot finished 55.8% faster ([Peng et al., 2023](https://arxiv.org/abs/2302.06590)). A randomized trial with experienced developers on their own projects found 19% longer completion time ([Becker et al., 2025](https://arxiv.org/abs/2507.09089)). A 2025 survey found that 84% of respondents use or plan to use AI tools, and 46% distrust the accuracy of AI output ([Stack Overflow, 2025](https://survey.stackoverflow.co/2025/ai)). Measure the effect in your own workflow. Do not generalize from a single task.
+A command and its output are evidence. A statement that checks pass is not evidence. Use the repository gates and the pull request diff to judge a change.
 
 ### Spec Kit
 
