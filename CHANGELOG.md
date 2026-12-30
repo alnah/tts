@@ -1,14 +1,14 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+This file records notable changes to the project.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
 ### Added
 
-- Tooling chain: format check mode, repository checks, Dependabot uv updates, strict pytest with branch coverage, pre-commit hooks, vulture, validate-pyproject, actionlint, and golden spoken-form evaluation with optional ASR.
+- Tooling chain: format check mode, repository checks, Dependabot `uv` updates, strict pytest with branch coverage, pre-commit hooks, vulture, validate-pyproject, actionlint, and golden spoken-form evaluation with optional ASR.
 - Chunk synthesis helpers cover generation, cache hit, overwrite, empty audio, and pause concatenation through a fake generator.
 - Project-keel layout: docs, ADRs, design and architecture records, quality guides, operations runbook, agent skills, and gates.
 - Python adapter gates in `bin/` (`format`, `lint`, `typecheck`, `test`, `build`, `check`, `tdd`).
@@ -20,7 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Manage dependencies with `uv` and `pyproject.toml` instead of `requirements.txt`.
-- Uniformize commands in Python: `bin/*` executables delegate to Python modules in `scripts/`; shell files under `scripts/` stay as thin wrappers for project-keel compatibility.
+- Move command logic to Python: `bin/*` executables delegate to Python modules in `scripts/`. Shell files under `scripts/` stay as thin wrappers for project-keel compatibility.
 
 ### Fixed
 

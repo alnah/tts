@@ -6,7 +6,7 @@ Copy the scripts into `bin/`:
 cp adapters/js-ts/bin/* bin/
 ```
 
-The scripts call package.json scripts. Add these scripts to `package.json` and install the tools as development dependencies:
+The scripts call `package.json` scripts. Add these scripts to `package.json` and install the tools as development dependencies:
 
 ```json
 {

@@ -43,7 +43,3 @@
 | `bin/eval` | `scripts/eval_emails.py` |
 
 Repository maintenance checks live in `scripts/` too. The `scripts/check-text.sh`, `scripts/check-doc-drift.sh`, `scripts/audit-repo.sh`, and `scripts/tdd-gate.sh` files stay as thin POSIX wrappers because `project-keel` checks require those names. Their logic is Python: `check_text.py`, `check_doc_drift.py`, `audit_repo.py`, and `tdd_gate.py`.
-
-## Add an adapter
-
-Read [adapters/README.md](../adapters/README.md). Add the scripts to `bin/` or link them from your adapter. Run `bin/check` and keep the output in the pull request.

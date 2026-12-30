@@ -25,9 +25,9 @@ Use Qwen3-TTS 1.7B 12 Hz through MLX (`mlx-audio 0.6.5`) with local model weight
 
 ## Consequences
 
-- Synthesis is tied to Apple Silicon and `mlx-audio`; Linux CI cannot run model generation.
-- Models are 13 GB local weights, kept outside Git, fetched separately.
-- Pure logic tests stay portable; model tests are manual or marked slow.
+- Synthesis is tied to Apple Silicon and `mlx-audio`. Linux CI cannot run model generation.
+- Models are 13 GB of local weights, kept outside Git and fetched separately.
+- Pure logic tests stay portable. Model tests are manual or marked slow.
 - `mlx-audio` is an optional dependency extra so tests install without it.
 - Follow-up: evaluate email spelling and 8-bit fidelity with a golden audio/ASR set.
 

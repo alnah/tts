@@ -52,7 +52,7 @@ Do not commit secrets. Report a security issue through the channel named in [doc
 
 ## Optional Spec Kit flow
 
-When the project enables Spec Kit, the workflow follows the specification folders in `specs/`:
+When the project enables Spec Kit, follow the specification folders in `specs/`:
 
 1. Check the project constitution in `.specify/memory/constitution.md`.
 2. Run the specification step.

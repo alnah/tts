@@ -4,7 +4,7 @@ These rules apply to every language. Use them when you design modules, boundarie
 
 ## Data and types
 
-- Model the domain with named types. Do not pass bare strings or numbers for concepts that can be confused. Examples: use a `UserId` type, not `string`; use `Cents` or `Money`, not a bare integer.
+- Model the domain with named types. Do not pass bare strings or numbers for concepts that can be confused. For example, use a `UserId` type, not `string`, and use `Cents` or `Money`, not a bare integer.
 - Use tagged unions or enums for states and variants. Make invalid states hard to construct.
 - Make values immutable by default. Return a new value instead of changing an input.
 - Give units to sensitive values: duration, money, size, and time zone.

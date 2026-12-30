@@ -1,6 +1,6 @@
 # TDD phase gate
 
-`bin/tdd` enforces the red, green, and refactor phases around one implementation session. The model can make mistakes; the gate checks the files, hashes, and command results.
+`bin/tdd` enforces the red, green, and refactor phases around one implementation session. The model can make mistakes. The gate checks the files, hashes, and command results.
 
 ## Setup
 
@@ -31,7 +31,7 @@ Use `--tests` more than once for several patterns. Use `--red-failure-regex` whe
 
 ## Red test quality
 
-A non-zero exit is not enough. A syntax error or an import error is not a red test. Set `--red-failure-regex` for the test runner failure text, or have a human read the failure before the green phase.
+A non-zero exit is not enough. A syntax error or an import error is not a red test. Set `--red-failure-regex` for the test runner failure text, or ask a human to read the failure before the green phase.
 
 For business rules, security, and bug fixes, a human or a fresh test-only session reviews the red test. The author of the implementation does not approve its own test.
 

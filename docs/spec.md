@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Local French text-to-speech and voice cloning for batch audiobook generation. Used by one operator on an Apple Silicon machine (M5, 32 GB) to turn Markdown or text files into single wav files without cloud services.
+This project provides local French text-to-speech and voice cloning for batch audiobook generation. One operator uses it on an Apple Silicon machine (M5, 32 GB) to turn Markdown or text files into single wav files without cloud services.
 
 ## Problem
 
-Cloud TTS costs money per character, sends text to a third party, and gives little control over French prononciation and voice identity. Local models exist, but long-form generation needs chunking, resumable caching, pause management, and guards against degenerate loops.
+Cloud TTS costs money per character, sends text to a third party, and gives little control over French pronunciation and voice identity. Local models exist, but long-form generation needs chunking, resumable caching, pause management, and guards against degenerate loops.
 
 ## Goals
 
@@ -21,7 +21,7 @@ Cloud TTS costs money per character, sends text to a third party, and gives litt
 - Realtime voice agent or low first-token latency.
 - Cloud API, multi-user server, or hosted deployment.
 - Languages other than French as the primary target.
-- Speed control: `speed` is not implemented by `mlx-audio` for this model.
+- Speed control: `mlx-audio` does not implement `speed` for this model.
 - Reference audio rights management.
 
 ## Requirements
@@ -42,7 +42,7 @@ Cloud TTS costs money per character, sends text to a third party, and gives litt
 ### Non-functional
 
 - Batch throughput near 2x realtime with 8-bit models and near 1.3x with bf16.
-- Peak memory around 5.6 GB (8-bit) and 7.4 GB (bf16).
+- Peak memory around 5.6 GB with 8-bit and 7.4 GB with bf16.
 - Output: 24 kHz mono wav, PCM 16-bit.
 - Resume must survive an interrupted run without regenerating cached chunks.
 
@@ -55,12 +55,12 @@ Cloud TTS costs money per character, sends text to a third party, and gives litt
 
 ## Acceptance criteria
 
-- `bin/check` passes: format, lint, typecheck, test, build, text, documentation drift.
+- `bin/check` passes: format, lint, deadcode, typecheck, test, build, text, documentation drift, repository checks, and config.
 - Tests cover number spelling, ordinals, digits, phone pairs, spoken-form expansion, markdown normalisation, diacritics warning, chunk splitting including paragraph breaks and hard maximum, and chunk generation, cache hit, overwrite, empty audio, and pause concatenation through a fake generator.
 - `audiobook.py --dry-run` prints the chunk plan for `samples/sample_fr.md` without loading a model.
 - A cached chunk wav in `<output>.parts/` is reused on the next run and regenerated with `--overwrite`.
 - `bin/eval` passes the golden text dataset in `evals/emails.jsonl` with score 1.0.
-- `bin/eval --audio` reports audio/ASR pass rate against a configurable threshold; the current email baseline is tracked, not hidden.
+- `bin/eval --audio` reports audio/ASR pass rate against a configurable threshold. The current email baseline is tracked, not hidden.
 
 ## Open questions
 

@@ -40,7 +40,7 @@ Test the public boundary with these cases when they apply:
 
 ## Fakes and fixtures
 
-Use a simple in-memory fake or a real fixture before a complex mock. A mock that records every call couples the test to implementation details. Use a real dependency or container when the integration path matters. Examples: Testcontainers for a database or service, SQLite in memory for a small local store.
+Use a simple in-memory fake or a real fixture before a complex mock. A mock that records every call couples the test to implementation details. Use a real dependency or container when the integration path matters. Examples: Testcontainers for a database or service, and SQLite in memory for a small local store.
 
 ## Non-deterministic output
 
@@ -81,7 +81,7 @@ Use structured logs with a request or trace ID. Add OpenTelemetry traces for dis
 
 ## Coverage and mutation
 
-Coverage shows which lines ran. It does not show whether the assertions are useful. Use coverage to find missing paths. Do not set a coverage target without a reason. Mutation testing can check the strength of the tests; add it when the suite is stable.
+Coverage shows which lines ran. It does not show whether the assertions are useful. Use coverage to find missing paths. Do not set a coverage target without a reason. Mutation testing can check the strength of the tests. Add it when the suite is stable.
 
 ## Default quality settings
 

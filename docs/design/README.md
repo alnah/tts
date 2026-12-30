@@ -24,12 +24,12 @@ Keep the document short enough for a busy reviewer. Split a larger problem into 
 
 1. Write the document before you start the implementation.
 2. State the context, the goals, and the non-goals.
-3. List the options that you considered and the trade-offs.
+3. List the options that you considered and their trade-offs.
 4. Define the module map, interfaces, contracts, and fake inputs before implementation.
-4. Ask reviewers to comment on the document.
-5. Record each expensive-to-reverse choice in an ADR.
-6. Update the document when implementation teaches you something new.
-7. Remove the document when it no longer describes the system.
+5. Ask reviewers to comment on the document.
+6. Record each expensive-to-reverse choice in an ADR.
+7. Update the document when implementation teaches you something new.
+8. Remove the document when it no longer describes the system.
 
 ## Template
 

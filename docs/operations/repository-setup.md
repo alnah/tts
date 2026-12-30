@@ -10,7 +10,7 @@ GitHub stores these settings outside the repository. Run these steps after the f
 - Dependabot vulnerability alerts and automated security fixes enabled.
 - Branch protection and rulesets unavailable on private GitHub Free (`403 Upgrade to GitHub Pro or make this repository public`).
 - Private vulnerability reporting and secret scanning unavailable on private GitHub Free.
-- Local-only flow accepted: gates run through `bin/check` and the local `pre-push` hook, no server-side protection.
+- The team accepted a local-only flow: gates run through `bin/check` and the local `pre-push` hook. There is no server-side protection.
 
 ## Create a project from the template
 
@@ -43,9 +43,9 @@ The workflows use `actions/checkout@v7`. Protect `main` with these rules:
 
 ## Plan limits
 
-On GitHub Free with a private repository, the branch protection API returns `403 Upgrade to GitHub Pro or make this repository public`. The local-only flow applies here: no server protection, `bin/check` and the local `pre-push` hook guard pushes.
+On GitHub Free with a private repository, the branch protection API returns `403 Upgrade to GitHub Pro or make this repository public`. The local-only flow applies here: no server protection, and `bin/check` plus the local `pre-push` hook guard pushes.
 
-A public window does not keep the settings: switching the repository back to private disables branch protection, private vulnerability reporting, and secret scanning. Keep a public repository or upgrade to GitHub Pro to retain server-side rules.
+A public window does not keep the settings. When you switch the repository back to private, branch protection, private vulnerability reporting, and secret scanning turn off. Keep a public repository or upgrade to GitHub Pro to retain server-side rules.
 
 ## Labels
 

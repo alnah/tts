@@ -1,6 +1,6 @@
 # Runbook
 
-Local batch TTS tool. No service to deploy. This runbook covers generation, cache recovery, and cleanup.
+Local batch TTS tool. There is no service to deploy. This runbook covers generation, cache recovery, and cleanup.
 
 ## Setup
 
@@ -13,22 +13,22 @@ Local batch TTS tool. No service to deploy. This runbook covers generation, cach
 
 1. Check the chunk plan first: `python audiobook.py samples/sample_fr.md --model models/Qwen3-TTS-12Hz-1.7B-Base-8bit --dry-run`.
 2. Run the real command with the chosen model, reference, and output path.
-3. Watch per-chunk lines for rtf and runaway warnings.
+3. Watch per-chunk lines for RTF and runaway warnings.
 4. Confirm the output duration and listen to a sample.
 
 ## Resume and repair
 
 1. Chunk wavs live in `<output>.parts/`, named `0001.wav` and onward.
-2. Interrupted run: rerun the same command; cached chunks are reused.
-3. One bad chunk: delete only its wav and rerun.
-4. Full regeneration: pass `--overwrite` or delete `<output>.parts/`.
-5. Rollback: keep the previous output wav until the new one is verified; move it back on failure.
+2. After an interrupted run, rerun the same command. The tool reuses cached chunks.
+3. For one bad chunk, delete only its wav and rerun.
+4. For full regeneration, pass `--overwrite` or delete `<output>.parts/`.
+5. For rollback, keep the previous output wav until the new one is verified. Move it back on failure.
 
 ## Monitor and cost signals
 
-- Wall compute time and average rtf per run.
+- Wall compute time and average RTF per run.
 - Peak memory via Activity Monitor or `/usr/bin/time -l`.
-- Audio seconds per compute second; expected near 2x for 8-bit, near 1.3x for bf16.
+- Audio seconds per compute second: expect near 2x for 8-bit and near 1.3x for bf16.
 - Runaway chunk warning count.
 
 ## Incident

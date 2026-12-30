@@ -1,6 +1,6 @@
 # Documentation map
 
-This folder holds project records. Each document has one owner and one purpose. Update a document with the change that makes it true.
+This folder holds project records. Each document has one owner and one purpose. Update a document in the same change that makes its subject change.
 
 ## Reading order
 
@@ -8,7 +8,7 @@ This folder holds project records. Each document has one owner and one purpose. 
 2. [Design documents](design/README.md) and [design rules](design/principles.md): trade-offs, types, and boundaries.
 3. [Decision records](adr/README.md): choices that are expensive to reverse.
 4. [Architecture diagrams](architecture/README.md): system structure and behaviour views.
-5. [Coding](quality/coding.md), [TDD gate](quality/tdd-gate.md), [testing](quality/testing.md), [review](quality/review.md), [security](quality/security.md), [improvement](quality/improvement.md), and [audit](quality/audit.md): quality rules.
+5. Quality rules: [coding](quality/coding.md), [TDD gate](quality/tdd-gate.md), [testing](quality/testing.md), [review](quality/review.md), [security](quality/security.md), [improvement](quality/improvement.md), and [audit](quality/audit.md).
 6. [Runbook](operations/runbook.md) and [postmortem](operations/postmortem.md): operations.
 7. [AI workflow](agents/ai-workflow.md): rules for AI-assisted work.
 
@@ -18,7 +18,7 @@ Feature specifications live in [../specs/README.md](../specs/README.md). The pro
 
 - Use the existing folder convention before you add a new one.
 - Update a document when its subject changes.
-- Remove a document when it no longer describes the project. Move history to git.
+- Remove a document when it no longer describes the project. Git keeps the history.
 - Use short headings and direct sentences.
 - Run `scripts/check-doc-drift.sh <code_path> <doc_path>` when you change code that a document describes. The script reports `stale`, `current`, or `can't tell`. It does not prove that the document is correct.
 

@@ -17,7 +17,7 @@ Use this skill when:
 ## Steps
 
 1. Read [testing.md](../../../docs/quality/testing.md) and [review.md](../../../docs/quality/review.md) before you start. For a bug fix, the implementation phase owns the failing test and code change through `bin/tdd`. Use this skill to verify the result, test edge cases, debug, and prepare the review.
-2. Test the public boundary and the edge cases: `0`, `1`, `N`, empty, malformed input, timeout.
+2. Test the public boundary and the edge cases: `0`, `1`, `N`, empty, malformed input, and timeout.
 3. Prefer a simple in-memory fake or a real fixture to a complex mock.
 4. For non-deterministic output, add a golden dataset and an evaluation with a pass threshold.
 5. For an integration path, use a real database or service in a container when the project supports it.

@@ -15,7 +15,7 @@ Apply these rules to human-written and AI-generated code.
 - Pin versions and commit the lock file.
 - Run dependency and licence checks in the adapter or CI.
 - Update dependencies on a schedule. Read the changelog and run the tests.
-- Remove a dependency the project no longer needs.
+- Remove a dependency when the project no longer needs it.
 
 ## AI-generated code
 

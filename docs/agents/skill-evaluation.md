@@ -4,7 +4,7 @@ Check that Pi selects the right skill from its name and description, and that th
 
 ## Selection check
 
-Start a fresh session in a temporary copy for each prompt. Do not name the skill in the prompt. Record the first skill Pi loads, or `none`. Load one skill only; do not read all skill files.
+Start a fresh session in a temporary copy for each prompt. Do not name the skill in the prompt. Record the first skill Pi loads, or `none`. Load one skill only. Do not read all skill files.
 
 | Skill | Should select | Should skip |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ For a small change, test 3 to 6 targeted prompts. Run the full 36-prompt matrix 
 
 ## Outcome check
 
-Pick one bounded task per skill and one deliverable. For `deliver-change`, use a measurement-only task or one named hotspot; do not ask for a full script rewrite. Stop a run at 300 seconds. Run it once with the skill and once without it in a fresh session. Do not delete `.agents/skills/<name>/`: `bin/check` requires every skill file. For the run without the procedure, create a fresh temporary copy and a new Git repository with one commit, replace each skill body with a neutral stub that keeps the name, description, and headings, and start Pi with `--no-skills`. Verify that `bin/check` passes and no procedure loads. Record:
+Pick one bounded task per skill and one deliverable. For `deliver-change`, use a measurement-only task or one named hotspot. Do not ask for a full script rewrite. Stop a run at 300 seconds. Run it once with the skill and once without it in a fresh session. Do not delete `.agents/skills/<name>/`: `bin/check` requires every skill file. For the run without the procedure, create a fresh temporary copy and a new Git repository with one commit. Replace each skill body with a neutral stub that keeps the name, description, and headings. Start Pi with `--no-skills`. Verify that `bin/check` passes and no procedure loads. Record:
 
 - selected skill and loaded files
 - required commands or paths the agent executed
@@ -35,5 +35,5 @@ One run is a signal, not proof. Repeat when the result decides a skill change.
 - Selection failure: change the name or description first. Add trigger words that match the task.
 - Action failure: add one concrete command, path, or stop condition. Remove instructions the model already follows.
 - Cost failure: shorten the body and move rare detail to a reference file.
-- Cost failure: load one skill only; do not read every skill, use wildcard reads, or follow cross-skill names.
+- Cost failure: load one skill only. Do not read every skill, use wildcard reads, or follow cross-skill names.
 - Record the result in the pull request when a skill changes.

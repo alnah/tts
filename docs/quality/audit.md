@@ -1,6 +1,6 @@
 # Repository audit
 
-Use this guide to evaluate another repository against the project-keel contracts. The audit is static and read-only. It compares evidence and reports gaps; it does not modify the target repository.
+Use this guide to evaluate another repository against the project-keel contracts. The audit is static and read-only. It compares evidence and reports gaps. It does not modify the target repository.
 
 ## Safety
 
@@ -22,12 +22,12 @@ The script checks for expected artifacts, CI, tests, security files, release rec
 
 | Phase | What to verify | Evidence |
 | --- | --- | --- |
-| 1 Cadrage | Problem, scope, non-goals, definition of done, decisions | spec, ADR, design doc, diagram |
-| 2 Fondations | Formatter, linter, types, lockfile, CI, agent instructions | configs, workflows, `AGENTS.md` |
-| 3 Conception | Types, boundaries, pure functions, dependency injection | design rules, code, diagrams |
-| 4 Implémentation | Plan, small changes, names, errors, comments | pull requests, diffs, rules |
-| 5 Vérification | Tests, edge cases, review, security, debug method | test files, CI runs, evidence in PR |
-| 6 Livraison | Refactor separation, measurements, flags, rollback | benchmarks, runbook, release notes |
+| 1 Framing | Problem, scope, non-goals, definition of done, decisions | spec, ADR, design doc, diagram |
+| 2 Foundations | Formatter, linter, types, lockfile, CI, agent instructions | configs, workflows, `AGENTS.md` |
+| 3 Design | Types, boundaries, pure functions, dependency injection | design rules, code, diagrams |
+| 4 Implementation | Plan, small changes, names, errors, comments | pull requests, diffs, rules |
+| 5 Verification | Tests, edge cases, review, security, debug method | test files, CI runs, evidence in PR |
+| 6 Delivery | Refactor separation, measurements, flags, rollback | benchmarks, runbook, release notes |
 
 For each item, use one status: `present`, `partial`, `absent`, or `not verifiable`. Cite a file, a line, or a command output.
 

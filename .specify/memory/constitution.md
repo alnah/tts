@@ -20,7 +20,7 @@ Keep one intention per commit and pull request. A fresh reviewer reads the diff,
 
 ### Decisions and documents stay current
 
-Expensive-to-reverse decisions go to an ADR. Design trade-offs go to a design document. Code, tests, documents, ADRs, and diagrams change together. Stale documents are updated or removed.
+Expensive-to-reverse decisions go to an ADR. Design trade-offs go to a design document. Code, tests, documents, ADRs, and diagrams change together. Update or remove stale documents.
 
 ### Secrets and safety
 

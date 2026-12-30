@@ -13,14 +13,14 @@ Read these files in order:
 5. [docs/adr/README.md](docs/adr/README.md): how this repository records decisions.
 6. [docs/architecture/README.md](docs/architecture/README.md): diagram rules.
 
-For the source of truth, use the user's request, the feature specification, the ADRs, and the tests. Do not rely on comments alone.
+Use the user's request, the feature specification, the ADRs, and the tests as the source of truth. Do not rely on comments alone.
 
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
-| `bin/check` | Run every project gate: format, lint, typecheck, test, build, text, documentation drift. |
-| `bin/tdd` | Enforce red, green, refactor phases around one implementation session. |
+| `bin/check` | Run every project gate: format, lint, deadcode, typecheck, test, build, text, documentation drift, repository checks, and config. |
+| `bin/tdd` | Enforce red, green, and refactor phases around one implementation session. |
 | `scripts/check-doc-drift.sh code doc` | Report when code changed after its document. |
 
 Environment setup:
@@ -29,7 +29,7 @@ Environment setup:
 uv sync --group dev --extra tts
 ```
 
-`--extra tts` installs `mlx-audio`, only available on Apple Silicon. The pure text logic and tests run without it.
+`--extra tts` installs `mlx-audio`, which is available only on Apple Silicon. The pure text logic and tests run without it.
 
 ## Project rules
 
@@ -37,11 +37,11 @@ uv sync --group dev --extra tts
 2. Never pass `--temperature 0`: the model loops and emits minutes of audio.
 3. French text keeps real diacritics. The model reads the literal spelling.
 4. Do not commit models, generated audio, reference audio, or `.venv`. See `.gitignore`.
-5. Chunk cache lives in `<output>.parts/`. Delete one file to regenerate only that chunk.
+5. The chunk cache lives in `<output>.parts/`. Delete one file to regenerate only that chunk.
 6. Reference audio needs consent and rights. Do not add a new reference without confirmation.
 7. Models are local weights under Apache-2.0. Do not vendor them into Git.
 8. Do not weaken a gate to make a change pass. Report the failure and the reason.
-9. Update documents, ADRs, and diagrams with the change that makes them true.
+9. Update documents, ADRs, and diagrams in the same change that makes them true.
 10. A human merges and pushes. Do not push unless a human asks.
 
 ## Commits
@@ -63,7 +63,7 @@ uv sync --group dev --extra tts
 
 ## Workflow with an AI assistant
 
-1. Read the request, the specification, the design, the relevant decision records, and the matching skill in [.agents/README.md](.agents/README.md). Load one skill only and never read all skill files.
+1. Read the request, the specification, the design, the relevant decision records, and the matching skill in [.agents/README.md](.agents/README.md). Load one skill only. Never read all skill files.
 2. For code changes, run `bin/tdd start` and follow [tdd-gate.md](docs/quality/tdd-gate.md) through red, green, refactor, and review.
 3. Run `bin/check` before review. Give the diff, the specification link, and the evidence to a fresh reviewer. A human merges.
 
@@ -85,6 +85,6 @@ uv sync --group dev --extra tts
 
 ## What is not visible in the code
 
-- `ref/marius_ref.wav` comes from a user-provided `reference.mp3`; rights and consent are required before sharing or publishing it.
-- 8-bit and bf16 outputs are not A/B-verified by ear; ASR is clean on both.
-- Emails remain the weak spot: the model reads the spelled form, but no ASR here confirms the "arobase" lands cleanly.
+- `ref/marius_ref.wav` comes from a user-provided `reference.mp3`. Rights and consent are required before sharing or publishing it.
+- Nobody has A/B-verified 8-bit and bf16 outputs by ear. ASR is clean on both.
+- Emails remain the weak spot. The model reads the spelled form, but no ASR here confirms that "arobase" lands cleanly.

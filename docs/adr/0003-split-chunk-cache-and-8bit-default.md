@@ -8,11 +8,11 @@
 
 ## Context
 
-Long-form generation takes minutes. The model can loop on one sentence and emit minutes of audio. Running the whole book in one call loses all work on failure. Two model precisions are available: 8-bit and bf16. 8-bit is 1.5 to 1.7 times faster with 5.6 GB peak memory; bf16 peaks at 7.4 GB.
+Long-form generation takes minutes. The model can loop on one sentence and emit minutes of audio. Running the whole book in one call loses all work on failure. Two model precisions are available: 8-bit and bf16. 8-bit is 1.5 to 1.7 times faster with 5.6 GB peak memory. bf16 peaks at 7.4 GB.
 
 ## Decision
 
-Chunk input into sentence-aligned pieces, synthesize each chunk once, cache its wav in `<output>.parts/`, and concatenate on completion. Use 8-bit as the bulk default and bf16 when fidelity matters.
+Split input into sentence-aligned chunks, synthesize each chunk once, cache its wav in `<output>.parts/`, and concatenate the chunks on completion. Use 8-bit as the bulk default and bf16 when fidelity matters.
 
 ## Alternatives considered
 
@@ -25,10 +25,10 @@ Chunk input into sentence-aligned pieces, synthesize each chunk once, cache its 
 
 ## Consequences
 
-- Prosody does not span chunk boundaries; chunks stay sentence-aligned.
-- Each chunk wav is addressable for repair by deleting one file.
-- Chunk token cap `2.2 * chars + 64` and runaway warning guard against loops.
-- Per-chunk pauses are explicit; `speed` is not implemented.
+- Prosody does not span chunk boundaries. Chunks stay sentence-aligned.
+- You can repair one chunk by deleting its wav file.
+- The chunk token cap `2.2 * chars + 64` and the runaway warning guard against loops.
+- Per-chunk pauses are explicit. `speed` is not implemented.
 - Follow-up: A/B listen 8-bit against bf16 on a representative French sample.
 
 ## Links
