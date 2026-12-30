@@ -25,6 +25,7 @@ The `Unreleased` section lists changes that are ready but not tagged yet. Start 
 
 - Manage dependencies with `uv` and `pyproject.toml` instead of `requirements.txt`.
 - Keep command entrypoints directly in `scripts/`. Remove the extra wrapper directory and call the Python entrypoints directly.
+- Adapt project-keel docs, skills, templates, and checks to the local TTS workflow. Remove the unused Spec Kit constitution and generic start guide.
 
 #### Fixed
 
