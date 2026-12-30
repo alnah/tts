@@ -10,7 +10,11 @@ for gate in $gates; do
   script="bin/$gate"
   if [ -x "$script" ]; then
     echo "==> $gate"
-    "$script" || exit 1
+    if [ "$gate" = "format" ]; then
+      "$script" --check || exit 1
+    else
+      "$script" || exit 1
+    fi
   else
     echo "missing gate: $script" >&2
     missing=1
