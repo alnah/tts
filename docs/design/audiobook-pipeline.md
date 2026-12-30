@@ -7,30 +7,32 @@
 | Status | Accepted |
 | Related ADR | [ADR-0003](../adr/0003-split-chunk-cache-and-8bit-default.md) |
 
-## Context
+## Situation
 
 `audiobook.py` turns a text or Markdown file into one wav. Long input needs chunking, resume, pauses, and guards against model loops. The model runs behind MLX on Apple Silicon. Text preprocessing is deterministic and testable everywhere.
 
-## Goals
+### Goals
 
 - One command from input file to final wav.
 - Resumable chunk cache.
 - Deterministic, tested text preprocessing.
 - Three modes: preset voice, voice design, and voice clone.
 
-## Non-goals
+## Problem
+
+### Non-goals
 
 - Realtime streaming.
 - Speed control.
 - Multi-voice or multi-language switching inside one run.
 
-## Constraints
+### Constraints
 
 - `mlx-audio` runs only on Apple Silicon. Keep imports lazy.
 - Output: 24 kHz mono PCM 16-bit.
 - Never allow temperature 0.
 
-## Options
+### Options
 
 | Option | Benefits | Costs | Main risk |
 | --- | --- | --- | --- |
@@ -38,11 +40,13 @@
 | Sentence chunks with disk cache | Resumable, bounded failure | Prosody breaks at chunk edges | Stitching artifacts |
 | Streaming generation | Low latency | Not needed for batch | Complexity |
 
-## Proposal
+## Response
+
+### Proposal
 
 Normalise input, optionally expand spoken forms, and split text into sentence-aligned chunks near 320 characters with a 600-character hard cap. Generate each chunk, cache it, and concatenate the chunks with pauses.
 
-## Module map
+### Module map
 
 - `audiobook.py`: CLI, pure text helpers, chunk planning, synthesis loop, and concatenation.
 - `tests/test_audiobook.py`: pure helper and chunk planning tests.
@@ -50,7 +54,7 @@ Normalise input, optionally expand spoken forms, and split text into sentence-al
 - `samples/`: sample inputs.
 - `ref/`: local reference metadata and transcripts. Wav files stay untracked.
 
-## Interfaces and contracts
+### Interfaces and contracts
 
 - CLI flags: input path, `--model`, `--lang`, `--voice`, `--instruct`, `--ref-audio`, `--ref-text`, chunking and pause options, sampling overrides, cache options, `--say-numbers`, and `--dry-run`.
 - `--ref-audio` requires `--ref-text`. Temperature must be greater than zero.
@@ -60,23 +64,25 @@ Normalise input, optionally expand spoken forms, and split text into sentence-al
 - `concat_chunks(chunks, sample_rate, pause_seconds, paragraph_pause_seconds)` concatenates chunk audio with pauses.
 - Cache files: `<output>.parts/NNNN.wav`, indexed from 1.
 
-## Fake inputs and fake adapters
+### Fake inputs and fake adapters
 
 Tests call pure functions with fixed strings. Synthesis tests use a fake generator that returns a fixed float array. They cover generation, cache hit, overwrite, empty audio, pauses, and concatenation without loading a model.
 
-## Risks
+## Evaluation
+
+### Risks
 
 - Degenerate loops: mitigated by the per-chunk token cap and duration warning.
 - Misread emails and raw phone formats: mitigated by `--say-numbers` and documented limits.
 - Missing diacritics mangle French: the tool warns on ASCII French text.
 - Chunk-boundary prosody: keep chunks sentence-aligned.
 
-## Validation
+### Validation
 
 - `bin/check` with unit tests for numbers, ordinals, spoken forms, normalisation, diacritics warning, and chunk splitting.
 - Manual synthesis check with `--dry-run` and a small sample.
 
-## Links
+### Links
 
 - Decision record: [ADR-0003](../adr/0003-split-chunk-cache-and-8bit-default.md)
 - Specification: [spec.md](../spec.md)

@@ -7,58 +7,64 @@
 | Status | Draft, In review, Accepted, Superseded |
 | Related ADR | [Link or none] |
 
-## Context
+## Situation
 
-[Describe the current situation and the problem.]
+[Describe the current situation.]
 
-## Goals
+### Goals
 
 - [Outcome the design must deliver.]
 
-## Non-goals
+## Problem
+
+### Non-goals
 
 - [Outcome the design does not deliver.]
 
-## Constraints
+### Constraints
 
 - [Technical, legal, budget, or schedule constraint.]
 
-## Options
+### Options
 
 | Option | Benefits | Costs | Main risk |
 | --- | --- | --- | --- |
 | [Option A] | [Benefit] | [Cost] | [Risk] |
 | [Option B] | [Benefit] | [Cost] | [Risk] |
 
-## Proposal
+## Response
+
+### Proposal
 
 [Describe the chosen design. Add diagrams when they answer a specific question.]
 
-## Module map
+### Module map
 
 [Describe modules, dependency direction, and boundaries.]
 
-## Interfaces and contracts
+### Interfaces and contracts
 
 [Describe ports, inputs, outputs, types, errors, invariants, and storage changes. Link to contracts.]
 
-## Fake inputs and fake adapters
+### Fake inputs and fake adapters
 
 [Describe fixture inputs, in-memory fakes, and stub responses that let tests run before real adapters exist.]
 
-## Risks
+## Evaluation
+
+### Risks
 
 - [Risk and mitigation.]
 
-## Open questions
+### Open questions
 
 - [Question, owner, due date.]
 
-## Validation
+### Validation
 
 [Describe tests, prototypes, metrics, or reviews that show the design works.]
 
-## Links
+### Links
 
 - Decision record:
 - Specification:

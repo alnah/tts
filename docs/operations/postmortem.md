@@ -8,40 +8,46 @@
 | Authors | [Names] |
 | Status | Draft, Reviewed |
 
-## Summary
+## Situation
 
 [Describe what happened in two or three sentences.]
 
-## Impact
+### Impact
 
 - Users affected:
 - Services affected:
 - Data affected:
 - Cost or business impact:
 
-## Timeline
+## Problem
+
+### Timeline
 
 | Time | Event |
 | --- | --- |
 | [HH:MM] | [Event.] |
 
-## Contributing causes
+### Contributing causes
 
 [Describe the conditions that allowed the incident. Focus on systems, information, and procedures. Do not blame a person.]
 
-## Detection and response
+## Response
+
+### Detection and response
 
 - How did the team detect the incident?
 - What slowed the response?
 - What helped?
 
-## Actions
+### Actions
 
 | Action | Owner | Due date | Status |
 | --- | --- | --- | --- |
 | [Preventive action.] | [Name] | [Date] | [Open] |
 
-## Links
+## Evaluation
+
+### Links
 
 - Incident ticket:
 - Relevant ADR:
