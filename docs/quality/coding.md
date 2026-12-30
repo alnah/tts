@@ -4,7 +4,7 @@ These rules describe how to write a change. They apply to code written by a huma
 
 ## Situation
 
-Use these rules for every change. For the implementation step, use the `implement-change` skill in [.agents/skills/implement-change/SKILL.md](../../.agents/skills/implement-change/SKILL.md) and the phase gate in [tdd-gate.md](tdd-gate.md).
+Use these rules for changes to `audiobook.py`, tests, and `scripts/*.py`. For the implementation step, use the `implement-change` skill in [.agents/skills/implement-change/SKILL.md](../../.agents/skills/implement-change/SKILL.md) and the phase gate in [tdd-gate.md](tdd-gate.md).
 
 ## Problem
 
@@ -23,17 +23,18 @@ For a task that touches more than one file or a public contract:
 
 ### Names and scope
 
-- Name a function after what it does for the business, not how it works.
+- Name a function after what it does for the workflow, not how it works.
 - Avoid abbreviations and Hungarian notation.
 - Keep variables in the smallest scope that works.
 - Use immutable bindings by default.
 - Do not reuse a variable for two purposes.
+- Keep pure text helpers free of MLX imports. Load MLX lazily in `main()` and `load_reference()`.
 
 ### Control flow
 
 - Return early for invalid or empty cases. Keep the main path flat.
 - Use pattern matching with an exhaustive check for tagged unions.
-- Use direct loops such as `range` and `for...of` instead of manual indexes.
+- Use direct loops such as `range` instead of manual indexes.
 - Replace long `if / else if` chains with a table, a map, or a dispatch object.
 - Keep nesting shallow. Extract a function when a block needs a comment to explain it.
 
@@ -51,10 +52,10 @@ For a task that touches more than one file or a public contract:
 
 Use sentence case for every Markdown heading and title. Capitalize the first word, the first word after a colon, proper nouns, acronyms, and product names as their owner writes them. Leave other words lowercase. Do not end a heading with a period. Examples:
 
-- `Phase 1: Frame the problem`
-- `ADR-0001: Record architecture decisions`
-- `Spec Kit adapter`
-- `project-keel`
+- `Phase 1: Fix the chunk boundary`
+- `ADR-0002: Use Qwen3-TTS on MLX`
+- `pytest marker`
+- `mlx-audio`
 
 Keep template field labels and placeholders as the template supplies them. When you cite a work title, keep its original capitalization.
 
@@ -67,4 +68,4 @@ Keep template field labels and placeholders as the template supplies them. When 
 
 ### Tools
 
-Use the editor language server for navigation, rename, and type information. Use fast command-line tools in the repository: `rg`, `fd`, `jq`, and `ast-grep`.
+Use the editor language server for navigation, rename, and type information. Use `rg`, `fd`, `jq`, and `ast-grep` when they help.
