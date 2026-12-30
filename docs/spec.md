@@ -59,6 +59,8 @@ Cloud TTS costs money per character, sends text to a third party, and gives litt
 - Tests cover number spelling, ordinals, digits, phone pairs, spoken-form expansion, markdown normalisation, diacritics warning, chunk splitting including paragraph breaks and hard maximum, and chunk generation, cache hit, overwrite, empty audio, and pause concatenation through a fake generator.
 - `audiobook.py --dry-run` prints the chunk plan for `samples/sample_fr.md` without loading a model.
 - A cached chunk wav in `<output>.parts/` is reused on the next run and regenerated with `--overwrite`.
+- `bin/eval` passes the golden text dataset in `evals/emails.jsonl` with score 1.0.
+- `bin/eval --audio` reports audio/ASR pass rate against a configurable threshold; the current email baseline is tracked, not hidden.
 
 ## Open questions
 

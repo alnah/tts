@@ -1,0 +1,5 @@
+{"id": "email_zoe", "input": "zoe.martin@example.com", "expected_spoken": "zoe point martin arobase example point com", "required_terms": ["arobase", "point"]}
+{"id": "email_paul", "input": "paul.durand@mail.fr", "expected_spoken": "paul point durand arobase mail point fr", "required_terms": ["arobase", "point"]}
+{"id": "phone_local", "input": "06 12 34 56 78", "expected_spoken": "zéro six, douze, trente-quatre, cinquante-six, soixante-dix-huit", "required_terms": ["zero", "six", "douze"]}
+{"id": "phone_intl", "input": "+33 6 12 34 56 78", "expected_spoken": "plus trente-trois, six, douze, trente-quatre, cinquante-six, soixante-dix-huit", "required_terms": ["trente", "trois", "douze"]}
+{"id": "postal_code", "input": "13007", "expected_spoken": "un trois zéro zéro sept", "required_terms": ["un", "trois", "zero", "sept"]}

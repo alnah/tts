@@ -172,6 +172,22 @@ whisper (normalizing). Audio: `out/variants_prononciation/`.
 Emails remain the weak spot: the model reads the spelled form, but no ASR here confirms the
 "arobase" lands cleanly. Prefer reading an address in prose over an email when it matters.
 
+## Evaluation
+
+Golden dataset for spoken forms and emails lives in `evals/emails.jsonl`. Text checks run without a model:
+
+```bash
+bin/eval
+```
+
+Audio and ASR checks require the local model and reference wav:
+
+```bash
+bin/eval --audio --limit 2 --threshold 0.6
+```
+
+The check writes wavs and an optional JSON report to `out/eval/`. Current audio baseline on emails is low; the dataset tracks the known weak spot.
+
 ## Known limits
 
 - Diacritics matter. The model reads the literal spelling: an ASCII file ("mouille", "charge",
