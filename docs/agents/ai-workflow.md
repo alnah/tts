@@ -2,17 +2,11 @@
 
 This guide explains how to work with an AI coding assistant in this repository. The rules do not depend on one provider or model. Use `scripts/check.py` to verify assistant output. A human reviews and decides.
 
-## Situation
-
 The workflow starts from a stated goal and a small context. It ends with evidence from local commands and a fresh review. The assistant proposes changes; the human keeps control of merges.
-
-## Problem
 
 Assistants can hide scope changes, add dependencies, or weaken checks when a prompt lacks limits. Shared chat history also biases review. The steps below make the work visible and keep the evidence reproducible.
 
-## Response
-
-### Before you generate
+## Before you generate
 
 1. State the goal and the scope in an issue, a feature specification, or a short prompt.
 2. Give the assistant the project context: `AGENTS.md`, the relevant ADR, the specification, and the files to change.
@@ -20,7 +14,7 @@ Assistants can hide scope changes, add dependencies, or weaken checks when a pro
 4. Keep `AGENTS.md` short. Put commands, tests, and conventions that the code does not show.
 5. Do not paste secrets, personal data, or tokens into a prompt.
 
-### While you work
+## While you work
 
 1. Write or update the test first.
 2. Ask for the smallest change that makes the test pass.
@@ -28,7 +22,7 @@ Assistants can hide scope changes, add dependencies, or weaken checks when a pro
 4. Ask the assistant for the command it ran and the output. A summary is not evidence.
 5. Review the diff yourself. Look for hidden changes, new dependencies, and silent removals.
 
-### Before you open a pull request
+## Before you open a pull request
 
 1. Run `scripts/check.py`.
 2. Put the command and its output in the pull request.
@@ -36,7 +30,7 @@ Assistants can hide scope changes, add dependencies, or weaken checks when a pro
 4. Scan for secrets and new dependencies.
 5. Confirm that docs, ADRs, and diagrams match the change.
 
-### Rules that do not change with the tool
+## Rules that do not change with the tool
 
 - Never let an assistant merge, approve its own work, or publish generated audio without rights.
 - Never let an assistant weaken a gate to make a check pass.
@@ -45,12 +39,10 @@ Assistants can hide scope changes, add dependencies, or weaken checks when a pro
 - Use the existing conventions before you invent a new one.
 - Keep one intention per change.
 
-## Evaluation
-
-### Evidence
+## Evidence
 
 A command and its output are evidence. A statement that checks pass is not evidence. Use the repository gates and the pull request diff to judge a change.
 
-### Feature specifications
+## Feature specifications
 
 Feature specifications use the flow in [specs/README.md](../../specs/README.md). Feature artifacts live under `specs/<feature-id>/`.
