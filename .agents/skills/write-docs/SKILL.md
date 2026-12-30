@@ -1,13 +1,13 @@
 ---
 name: write-docs
-description: Write and audit design documents, README files, specifications, changelogs, and updates to existing decision records. Use when documenting a new option, a public API or user-visible behavior change, an existing decision record update, or a document may no longer match the code. Do not use for new decision records or incident postmortems.
+description: Write and audit TTS design documents, README files, specifications, changelogs, and updates to existing decision records. Use when documenting a new option, a CLI or user-visible behavior change, an existing decision record update, or a document may no longer match the code. Do not use for new decision records or incident postmortems.
 ---
 
 # Write docs
 
 ## When to use
 
-Use this skill when a public API or user-visible behaviour changes, a new feature needs a specification, an existing decision record needs an update, a reader finds two documents that disagree, or a document may describe old code.
+Use this skill when a CLI or audio behaviour changes, a new feature needs a specification, an existing decision record needs an update, a reader finds two documents that disagree, or a document may describe old code.
 
 Do not use this skill for a new decision record, obvious code, commented-out code, an incident postmortem, or a throwaway prototype.
 
@@ -45,8 +45,8 @@ Report `can't tell` as uncertain. Do not report it as current.
 ## Checks
 
 - [ ] ADRs exist for expensive-to-reverse decisions.
-- [ ] README states how to run, test, and build the project.
-- [ ] Public APIs have types or contracts.
+- [ ] README states how to install, run, test, and build the project.
+- [ ] CLI flags and audio limits are documented.
 - [ ] Gotchas are documented where they occur.
 - [ ] No commented-out code or stale TODO remains.
 - [ ] The changelog appends new entries.
