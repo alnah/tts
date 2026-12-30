@@ -1,0 +1,42 @@
+---
+name: implement-change
+description: Implement an approved plan with the deterministic TDD phase gate. Use when writing code for a feature or bug fix, proving a red test, making green production changes, or refactoring existing functions without changing behavior. Do not use for documentation-only tasks.
+---
+
+# Implement change
+
+## When to use
+
+Use this skill when:
+
+- A specification, design, interfaces, and fake inputs are ready.
+- A feature needs one testable vertical slice.
+- A bug fix needs a failing test before the code change.
+- Generated code needs review and integration.
+- Functions need cleanup without changing behavior.
+
+Return to planning when the problem, decision, or design is still open. Hand off to verification after the cycle. Do not load another skill unless the task moves to that phase.
+
+## Steps
+
+1. Read the task, acceptance criteria, relevant ADR, `docs/design/principles.md`, and the design document.
+2. Follow the phase rules in [tdd-gate.md](../../../docs/quality/tdd-gate.md). Start the guard:
+
+```sh
+bin/tdd start --feature <id> --tests '<glob>' --test-cmd '<focused test>' --check-cmd 'bin/check'
+```
+
+3. Red: edit test files only. Run `bin/tdd red`. The gate rejects production edits, a passing test, and a missing test change. A human or a fresh test-only session must review the failure for high-risk changes.
+4. Green: edit production files only. Keep interfaces and fake adapters as designed. Run `bin/tdd green`. The gate rejects test changes and keeps the repair loop bounded.
+5. Refactor: improve names and structure without changing behaviour. Run `bin/tdd refactor`. Keep the refactor in a separate commit.
+6. Run `bin/tdd review`. Hand off the review artifacts to a fresh session or a human.
+7. Update documents, ADR, or diagram that the change makes stale.
+
+## Checks
+
+- [ ] Red proof exists and a human or fresh session reviewed the failure when needed.
+- [ ] Test files did not change during green or refactor.
+- [ ] Production files did not change during red.
+- [ ] `bin/check` passes.
+- [ ] Refactor is a separate commit.
+- [ ] No secret, token, or personal data in the diff.

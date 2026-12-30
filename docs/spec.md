@@ -1,0 +1,73 @@
+# Project specification
+
+## Purpose
+
+Local French text-to-speech and voice cloning for batch audiobook generation. Used by one operator on an Apple Silicon machine (M5, 32 GB) to turn Markdown or text files into single wav files without cloud services.
+
+## Problem
+
+Cloud TTS costs money per character, sends text to a third party, and gives little control over French prononciation and voice identity. Local models exist, but long-form generation needs chunking, resumable caching, pause management, and guards against degenerate loops.
+
+## Goals
+
+- Generate clean French speech from text or Markdown files with one command.
+- Clone a French reference voice or design a voice from a text description.
+- Keep long-form generation resumable chunk by chunk.
+- Run fully local on Apple Silicon with MLX.
+- Rewrite numbers, phone numbers, postal codes, emails, and decimals into spoken French on request.
+
+## Non-goals
+
+- Realtime voice agent or low first-token latency.
+- Cloud API, multi-user server, or hosted deployment.
+- Languages other than French as the primary target.
+- Speed control: `speed` is not implemented by `mlx-audio` for this model.
+- Reference audio rights management.
+
+## Requirements
+
+### Functional
+
+- The system must load a Qwen3-TTS model from a local directory or a Hugging Face id.
+- The system must support three modes: preset voice plus style, voice design from a description, and voice cloning from reference audio plus transcript.
+- The system must split input into sentence-aligned chunks with configurable target and hard maximum sizes.
+- The system must cache each chunk wav and resume from existing chunks unless `--overwrite` is set.
+- The system must concatenate chunks with inter-chunk and paragraph pauses and normalise peak to 0.99.
+- The system must refuse a sampling temperature of zero or below.
+- The system must warn when French text has zero diacritics.
+- The system must cap generated tokens per chunk and warn on runaway output.
+- The system must rewrite safe spoken forms for numbers, ordinals, decimals, phones, postal codes, and emails when `--say-numbers` is set.
+- The system must support `--dry-run` to print the chunk plan without loading a model.
+
+### Non-functional
+
+- Batch throughput near 2x realtime with 8-bit models and near 1.3x with bf16.
+- Peak memory around 5.6 GB (8-bit) and 7.4 GB (bf16).
+- Output: 24 kHz mono wav, PCM 16-bit.
+- Resume must survive an interrupted run without regenerating cached chunks.
+
+## Constraints
+
+- Apple Silicon only for synthesis (MLX). Pure text logic and tests run on any platform.
+- Python 3.13.
+- Models are large local weights authored under Apache-2.0, stored outside Git.
+- Reference audio requires consent and rights.
+
+## Acceptance criteria
+
+- `bin/check` passes: format, lint, typecheck, test, build, text, documentation drift.
+- Tests cover number spelling, ordinals, digits, phone pairs, spoken-form expansion, markdown normalisation, diacritics warning, and chunk splitting including paragraph breaks and hard maximum.
+- `audiobook.py --dry-run` prints the chunk plan for `samples/sample_fr.md` without loading a model.
+- A cached chunk wav in `<output>.parts/` is reused on the next run and regenerated with `--overwrite`.
+
+## Open questions
+
+- 8-bit vs bf16 fidelity by ear: owner alnah, no due date.
+- Email "arobase" reliability: needs a golden audio/ASR evaluation.
+
+## Related documents
+
+- Feature specifications: `specs/`
+- Decisions: `docs/adr/`
+- Design documents: `docs/design/`
+- Architecture diagrams: `docs/architecture/`

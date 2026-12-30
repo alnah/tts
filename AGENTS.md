@@ -1,0 +1,90 @@
+# Agent guide
+
+Read this file before your first edit.
+
+## Start here
+
+Read these files in order:
+
+1. [README.md](README.md): repository map and usage.
+2. [.agents/README.md](.agents/README.md): skill catalog and order.
+3. [docs/spec.md](docs/spec.md): project goals, requirements, and acceptance criteria.
+4. [docs/README.md](docs/README.md): documentation map and update rules.
+5. [docs/adr/README.md](docs/adr/README.md): how this repository records decisions.
+6. [docs/architecture/README.md](docs/architecture/README.md): diagram rules.
+
+For the source of truth, use the user's request, the feature specification, the ADRs, and the tests. Do not rely on comments alone.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `bin/check` | Run every project gate: format, lint, typecheck, test, build, text, documentation drift. |
+| `bin/tdd` | Enforce red, green, refactor phases around one implementation session. |
+| `scripts/check-doc-drift.sh code doc` | Report when code changed after its document. |
+
+Environment setup:
+
+```sh
+uv sync --group dev --extra tts
+```
+
+`--extra tts` installs `mlx-audio`, only available on Apple Silicon. The pure text logic and tests run without it.
+
+## Project rules
+
+1. Keep the pure text helpers in `audiobook.py` free of MLX imports. MLX loads lazily inside `main()` and `load_reference()`.
+2. Never pass `--temperature 0`: the model loops and emits minutes of audio.
+3. French text keeps real diacritics. The model reads the literal spelling.
+4. Do not commit models, generated audio, reference audio, or `.venv`. See `.gitignore`.
+5. Chunk cache lives in `<output>.parts/`. Delete one file to regenerate only that chunk.
+6. Reference audio needs consent and rights. Do not add a new reference without confirmation.
+7. Models are local weights under Apache-2.0. Do not vendor them into Git.
+8. Do not weaken a gate to make a change pass. Report the failure and the reason.
+9. Update documents, ADRs, and diagrams with the change that makes them true.
+10. A human merges and pushes. Do not push unless a human asks.
+
+## Commits
+
+- Stage explicit paths and inspect `git diff --cached` before you commit.
+- Keep one intention per commit. Keep a refactor commit separate from a behaviour change.
+- Use `type: imperative summary`, with `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build`, or `ci`.
+- Do not commit secrets, `.env`, `.tdd/` evidence, build artifacts, or unrelated edits.
+
+## When to write a document
+
+| Situation | Document |
+| --- | --- |
+| A choice is expensive to reverse | ADR in `docs/adr/` |
+| Design trade-offs are not obvious | Design document in `docs/design/` |
+| A feature changes user-visible behaviour | Feature specification in `specs/` |
+| An architecture view needs an update | Diagram in `docs/architecture/` |
+| A process changes | Update the relevant guide in `docs/` |
+
+## Workflow with an AI assistant
+
+1. Read the request, the specification, the design, the relevant decision records, and the matching skill in [.agents/README.md](.agents/README.md). Load one skill only and never read all skill files.
+2. For code changes, run `bin/tdd start` and follow [tdd-gate.md](docs/quality/tdd-gate.md) through red, green, refactor, and review.
+3. Run `bin/check` before review. Give the diff, the specification link, and the evidence to a fresh reviewer. A human merges.
+
+## Where the details live
+
+- Documentation map: [docs/README.md](docs/README.md)
+- Design documents: [docs/design/README.md](docs/design/README.md)
+- Design rules: [docs/design/principles.md](docs/design/principles.md)
+- Coding rules: [docs/quality/coding.md](docs/quality/coding.md)
+- Refactoring and performance: [docs/quality/improvement.md](docs/quality/improvement.md)
+- Decision records: [docs/adr/README.md](docs/adr/README.md)
+- Diagrams: [docs/architecture/README.md](docs/architecture/README.md)
+- Testing: [docs/quality/testing.md](docs/quality/testing.md)
+- Review: [docs/quality/review.md](docs/quality/review.md)
+- Security: [docs/quality/security.md](docs/quality/security.md)
+- Operations: [docs/operations/runbook.md](docs/operations/runbook.md)
+- AI workflow: [docs/agents/ai-workflow.md](docs/agents/ai-workflow.md)
+- Feature specifications: [specs/README.md](specs/README.md)
+
+## What is not visible in the code
+
+- `ref/marius_ref.wav` comes from a user-provided `reference.mp3`; rights and consent are required before sharing or publishing it.
+- 8-bit and bf16 outputs are not A/B-verified by ear; ASR is clean on both.
+- Emails remain the weak spot: the model reads the spelled form, but no ASR here confirms the "arobase" lands cleanly.

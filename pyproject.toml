@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tts"
+version = "0.1.0"
+description = "Local French TTS and voice cloning on Apple Silicon with Qwen3-TTS and MLX."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+  "numpy>=2.5",
+  "soundfile>=0.14",
+]
+
+[project.optional-dependencies]
+tts = ["mlx-audio>=0.6.5"]
+
+[dependency-groups]
+dev = [
+  "build",
+  "hatchling",
+  "mypy",
+  "pytest",
+  "ruff",
+]
+
+[tool.hatch.build.targets.wheel]
+only-include = ["audiobook.py"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+exclude = [".venv", "models", "out", "dist", "build", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["audiobook.py", "tests"]
+exclude = ["^scripts/", "^adapters/", "^\\.venv/", "^models/", "^out/"]
+
+[[tool.mypy.overrides]]
+module = ["mlx_audio.*", "soundfile"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

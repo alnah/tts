@@ -1,0 +1,40 @@
+# Design documents
+
+A design document explains a design before the team writes the code. It records the problem, the constraints, the options, and the trade-offs. Keep the reasoning in the design document and the choice in the ADR.
+
+## When to write one
+
+Write a design document when:
+
+- The solution is not obvious.
+- Two or more options are reasonable.
+- The change affects a public API, a data model, or a cross-team interface.
+- The team needs a review before the work starts.
+
+Do not write one when the change is small and the choice is obvious.
+
+## Length
+
+- 1 to 3 pages for a small change.
+- 10 to 20 pages for a large system.
+
+Keep the document short enough for a busy reviewer. Split a larger problem into smaller documents.
+
+## Rules
+
+1. Write the document before you start the implementation.
+2. State the context, the goals, and the non-goals.
+3. List the options that you considered and the trade-offs.
+4. Define the module map, interfaces, contracts, and fake inputs before implementation.
+4. Ask reviewers to comment on the document.
+5. Record each expensive-to-reverse choice in an ADR.
+6. Update the document when implementation teaches you something new.
+7. Remove the document when it no longer describes the system.
+
+## Template
+
+Use [_template.md](_template.md).
+
+## Review
+
+A design review happens before the code review. The reviewer checks the problem, the constraints, the alternatives, and the risks. Use the document comments for the debate. Keep the code review for the code.

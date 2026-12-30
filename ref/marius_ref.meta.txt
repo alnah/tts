@@ -1,0 +1,5 @@
+voice: french-meridional-male-professional-30s-marius
+source: ~/Downloads/reference.mp3 (26.5 s, 48 kHz stereo)
+cut: 4.02 s -> 15.61 s
+processing: mono 24 kHz, loudnorm I=-18 TP=-1.5
+transcript: see marius_ref.txt

@@ -1,0 +1,42 @@
+#!/bin/sh
+# Run every project gate. Language adapters provide the gate scripts.
+set -eu
+cd "$(dirname "$0")/.." || exit 1
+
+gates="format lint typecheck test build"
+missing=0
+
+for gate in $gates; do
+  script="bin/$gate"
+  if [ -x "$script" ]; then
+    echo "==> $gate"
+    "$script" || exit 1
+  else
+    echo "missing gate: $script" >&2
+    missing=1
+  fi
+done
+
+pairs="${DOC_DRIFT_PAIRS:-}"
+if [ -z "$pairs" ] && [ -f scripts/doc-drift-pairs.txt ]; then
+  pairs=$(awk '!/^[[:space:]]*#/ && NF { printf "%s ", $0 }' scripts/doc-drift-pairs.txt)
+fi
+if [ -x scripts/check-text.sh ]; then
+  echo "==> text"
+  scripts/check-text.sh || exit 1
+fi
+
+if [ -x scripts/check-doc-drift.sh ] && [ -n "$pairs" ]; then
+  echo "==> documentation drift"
+  # DOC_DRIFT_PAIRS holds pairs of code and document paths.
+  # Example: DOC_DRIFT_PAIRS="src/app.ts docs/app.md"
+  # shellcheck disable=SC2086
+  scripts/check-doc-drift.sh $pairs || exit 1
+fi
+
+if [ "$missing" -ne 0 ]; then
+  echo "No complete language adapter found. See adapters/README.md." >&2
+  exit 1
+fi
+
+echo "All gates passed."

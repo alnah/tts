@@ -1,0 +1,46 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+build/
+out/
+target/
+*.o
+*.so
+*.dll
+*.exe
+*.egg-info/
+
+# Dependencies and caches
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.idea/
+.vscode/
+.DS_Store
+
+# Local models and audio assets
+models/
+ref/*.wav
+
+# Local scratch and agent state
+.scratch/
+.tdd/
+.pi/
+.claude/
+.cursor/
+.codex/
+.windsurf/
+.gemini/
+
+# Spec Kit integration outputs generated per agent
+.github/prompts/
+.github/skills/
+.specify/bugs/
+.specify/assessments/
