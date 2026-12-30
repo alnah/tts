@@ -19,7 +19,7 @@ Use this skill when a behaviour change needs a test, a bug needs a reproduction,
 6. Run `scripts/check.py`. Keep the command and its output for the pull request.
 7. Debug methodically: reproduce, isolate, state a hypothesis, prove it, then hand the fix to the implementation phase and keep the regression test.
 8. Use `git bisect` to find the commit that introduced a regression.
-9. For review, start a fresh session with the diff, the tests, the contracts, and the rules. Do not give it the author's chat history.
+9. For review, start a fresh session with the diff, the tests, the contracts, and the rules.
 10. Do not accept an assistant fix without a failing test that passes after the fix.
 
 ## Checks
