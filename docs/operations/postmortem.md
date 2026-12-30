@@ -29,17 +29,15 @@
 
 ### Contributing causes
 
-[Describe the conditions that allowed the incident: chunk text, model precision, cache state, flags, or environment. Focus on systems, information, and procedures. Do not blame a person.]
+[Describe the conditions that allowed the incident: chunk text, model precision, cache state, flags, or environment. Do not blame a person.]
 
 ## Response
 
-### Detection and response
+### Detection and actions
 
 - How did the operator detect the incident?
 - What slowed the response?
 - What helped?
-
-### Actions
 
 | Action | Owner | Due date | Status |
 | --- | --- | --- | --- |
