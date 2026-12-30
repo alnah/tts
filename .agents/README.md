@@ -41,18 +41,18 @@ Repeated prompts drift from the repository rules. Loading every skill at once al
 
 ### Order
 
-Follow the six phases in [../docs/start.md](../docs/start.md). Pick the skill from the trigger and the current phase.
+Use the skill that matches the current task in this local TTS repository.
 
 | Moment | Skill | Trigger |
 | --- | --- | --- |
-| Phases 1 to 3: frame, design, plan | `plan-change` | New project or feature, new ADR, design trade-off, task plan |
-| Phase 4: implement | `implement-change` | Approved plan, design, interfaces, fake inputs, behavior-preserving refactor; one session with `scripts/tdd_gate.py` red, green, refactor |
-| When a decision or document changes | `write-docs` | Existing ADR update, design document, README, specification, changelog, stale document |
-| Phase 5: test, debug, review | `verify-change` | Behaviour change, bug, non-deterministic output, fresh pull request review |
-| Phase 6: refactor, measure, release | `deliver-change` | Bottleneck, feature flag, rollback, production check, postmortem |
+| Frame, design, plan | `plan-change` | New TTS feature, new ADR, chunking or evaluation trade-off, task plan |
+| Implement | `implement-change` | Approved plan, tests, red, green, refactor, or a behavior-preserving refactor |
+| When a decision or document changes | `write-docs` | ADR update, design document, README, specification, changelog, stale document |
+| Test, debug, review | `verify-change` | Behaviour change, bug, spoken-form evaluation, fresh pull request review |
+| Refactor, measure, release | `deliver-change` | RTF or memory bottleneck, release note, rollback, postmortem |
 | Before a documentation pull request or after a large generated edit | `review-text` | Text, typography, AI-writing review |
 
-The phases are sequential. `write-docs` and `review-text` are cross-cutting: use them when their trigger appears, at any point.
+The skills cover different moments. `write-docs` and `review-text` are cross-cutting: use them when their trigger appears, at any point.
 
 ### Use
 
