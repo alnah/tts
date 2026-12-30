@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.." || exit 1
 
-gates="format lint typecheck test build"
+gates="format lint deadcode typecheck test build"
 missing=0
 
 for gate in $gates; do
@@ -43,6 +43,11 @@ if [ -x scripts/repo_checks.py ]; then
   for check in links skills layout selftest; do
     python3 scripts/repo_checks.py "$check" || exit 1
   done
+fi
+
+if [ -x bin/config ]; then
+  echo "==> config"
+  bin/config || exit 1
 fi
 
 if [ "$missing" -ne 0 ]; then

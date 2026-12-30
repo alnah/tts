@@ -55,11 +55,14 @@ Normalise input, optionally expand spoken forms, split into sentence-aligned chu
 - CLI flags: input path, `--model`, `--lang`, `--voice`, `--instruct`, `--ref-audio`, `--ref-text`, chunking and pause options, sampling overrides, cache options, `--say-numbers`, `--dry-run`.
 - `--ref-audio` requires `--ref-text`; temperature must be greater than zero.
 - `split_chunks(text, target, hard_max) -> list[(chunk_text, paragraph_break_before)]`.
+- `chunk_token_cap(chunk)` returns `max(128, int(len(chunk) * 2.2) + 64)` unless `--max-tokens` overrides it.
+- `synthesize_chunk(part, chunk, generate_chunk, sample_rate, overwrite, max_tokens)` reads a cached wav or calls the generator, writes the cache file, and rejects empty audio.
+- `concat_chunks(chunks, sample_rate, pause_seconds, paragraph_pause_seconds)` concatenates chunk audio with pauses.
 - Cache files: `<output>.parts/NNNN.wav`, indexed from 1.
 
 ## Fake inputs and fake adapters
 
-Tests call pure functions with fixed strings. Synthesis tests use a fake generator returning a fixed float array; no model load needed.
+Tests call pure functions with fixed strings. Synthesis tests use a fake generator returning a fixed float array to cover generation, cache hit, overwrite, empty audio, pauses, and concatenation; no model load needed.
 
 ## Risks
 
