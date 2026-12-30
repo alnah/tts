@@ -1,18 +1,12 @@
-# Qwen3-TTS local (Apple Silicon)
+# Local French text to speech on Apple Silicon
 
-This repository runs local French text-to-speech and voice cloning with Qwen3-TTS 1.7B on MLX (`mlx-audio 0.6.5`). One operator uses it on an Apple M5 with 32 GB of memory to turn Markdown or text files into wav files. The workflow uses no CUDA and no cloud service.
+This repository runs local French text to speech and voice cloning with Qwen3-TTS 1.7B on MLX (`mlx-audio 0.6.5`). One operator uses it on an Apple M5 with 32 GB of memory. The workflow turns Markdown or text files into wav files, uses no CUDA, and calls no cloud service.
 
 Read [AGENTS.md](AGENTS.md) before you edit. Read [docs/README.md](docs/README.md) for the documentation map.
 
-## Quick start
+## What this repository does
 
-```bash
-cd ~/workspace/tts && uv sync --group dev --extra tts && source .venv/bin/activate
-```
-
-`--extra tts` installs `mlx-audio`, which runs only on Apple Silicon. `bin/check` runs every gate.
-
-## Repository map
+The project targets batch audiobook generation. It supports three modes: preset voice plus style, voice design from a text description, and voice cloning from reference audio plus transcript. Long text needs chunking, resume, pauses, and guards against model loops.
 
 | Path | Purpose |
 | --- | --- |
@@ -22,13 +16,13 @@ cd ~/workspace/tts && uv sync --group dev --extra tts && source .venv/bin/activa
 | `docs/adr/` | Decision records |
 | `docs/design/` | Design documents |
 | `docs/architecture/` | Diagrams |
-| `docs/quality/` | Coding, testing, review, security, improvement, and audit rules |
+| `docs/quality/` | Coding, testing, review, security, and improvement rules |
 | `docs/operations/runbook.md` | Generation, resume, repair, and rollback |
 | `tests/` | Unit tests for text helpers and chunk planning |
-| `samples/`, `ref/` | Test inputs and reference metadata |
+| `samples/`, `ref/` | Test inputs, reference transcripts, and metadata |
 | `models/`, `out/`, `.venv/` | Local only, ignored by Git |
 
-## What is installed
+### Installed files and models
 
 | Path | Content |
 | --- | --- |
@@ -37,37 +31,36 @@ cd ~/workspace/tts && uv sync --group dev --extra tts && source .venv/bin/activa
 | `models/Qwen3-TTS-12Hz-1.7B-Base-bf16` | Voice cloning, maximum fidelity |
 | `models/Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit` | 9 preset speakers + emotion/style instruction |
 | `models/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit` | Voice created from a text description |
-| `ref/*.wav` | Local reference audio, ignored by Git; transcripts and metadata are tracked |
+| `ref/*.wav` | Local reference audio, ignored by Git |
 | `ref/*.txt` | Reference transcripts and metadata |
-| `audiobook.py` | Long-form batch driver (chunking, resume, concat) |
-| `samples/` | Test text; `out/` holds generated wav files |
+| `samples/` | Test text |
+| `out/` | Generated wav files |
 
 The model weights use Apache-2.0. Output is 24 kHz mono. Each 8-bit model uses about 2.9 GB, and the bf16 model uses 4.2 GB.
 
-## Measured on this machine (M5, 32 GB)
+## Problem
 
-Test: 1.7B model, French text with real accents, 6 chunks, 808 characters.
+Cloud TTS costs money per character. It sends the manuscript to a third party. It also gives little control over French pronunciation and voice identity.
 
-| Mode | Audio | Compute | RTF | Peak RAM |
-| --- | --- | --- | --- | --- |
-| CustomVoice `Ryan` 8-bit | 61.0 s | 25.6 s | 2.38x | 5.6 GB |
-| VoiceDesign 8-bit | 67.7 s | 28.5 s | 2.37x | 5.6 GB |
-| Base clone 8-bit | 54.5 s | 25.6 s | 2.13x | 5.6 GB |
-| Base clone bf16 | 54.8 s | 42.3 s | 1.29x | 7.4 GB |
-| Marius clone 8-bit | 48.2 s | 22.2 s | 2.01x | 5.6 GB |
-| Marius clone bf16 | 50.1 s | 34.7 s | 1.34x | 7.4 GB |
+Local models exist. Long-form generation still needs chunking, resumable caching, pause management, and guards against degenerate loops. Synthesis must run on the local Apple Silicon GPU through MLX. The machine has no CUDA.
 
-RTF means audio seconds per compute second. A higher value is better. One hour of audiobook takes about 25 minutes of compute at 8-bit and about 47 minutes at bf16. Model load takes about 1.5 s when warm and 20 s when cold. Whisper-large-v3-turbo retranscription of all outputs gives clean French with no dropped words.
+The workflow also needs a clear text layer. French diacritics change meaning. Numbers, phone numbers, postal codes, emails, and decimals need spoken forms when the output must be read aloud.
 
-8-bit is 1.5 to 1.7 times faster than bf16. Nobody has verified the difference by ear yet. ASR is clean on both, including accents and consonants. Keep bf16 when fidelity matters. Use 8-bit for bulk generation.
+## Install and use
 
-## Usage
+### Quick start
 
-### Clone a voice (Base)
+```bash
+cd ~/workspace/tts && uv sync --group dev --extra tts && source .venv/bin/activate
+```
+
+`--extra tts` installs `mlx-audio`, which runs only on Apple Silicon. `bin/check` runs every gate.
+
+### Clone a voice with Base
 
 Use 3 to 10 s of clean audio with one speaker. `--ref-text` must contain the exact transcript. Reference wav files are local assets ignored by Git. Their transcripts and metadata live in `ref/*.txt`.
 
-| Local ref | Content | How to obtain |
+| Local reference | Content | How to obtain |
 | --- | --- | --- |
 | `ref/marius_ref.wav` | Marius, French meridional male, professional, 11.6 s, loudness normalized | Copy or cut from the original `reference.mp3`; see `ref/marius_ref.meta.txt` |
 | `ref/voice_fr_design.wav` | Royalty-free French female narrator | Generate with VoiceDesign from `ref/voice_fr_design.txt` |
@@ -81,6 +74,8 @@ python audiobook.py ref/voice_fr_design.txt \
   --lang french -o ref/voice_fr_design.wav --overwrite
 ```
 
+Clone a reference voice:
+
 ```bash
 python audiobook.py book.md \
   --model models/Qwen3-TTS-12Hz-1.7B-Base-bf16 \
@@ -89,9 +84,9 @@ python audiobook.py book.md \
   --lang french -o out/book.wav
 ```
 
-If you omit `--ref-text`, the tool falls back to speaker-embedding-only cloning (x-vector). This still works and is slightly less faithful, with no transcript risk. `audiobook.py` requires both options. The raw CLI does not.
+If you omit `--ref-text`, the tool falls back to speaker-embedding-only cloning (x-vector). This still works and is slightly less faithful. It also avoids transcript risk. `audiobook.py` requires both options. The raw CLI does not.
 
-### Preset voice + style (CustomVoice)
+### Use a preset voice with CustomVoice
 
 Speakers: `Vivian`, `Serena`, `Uncle_Fu`, `Dylan`, `Eric` (Chinese natives), `Ryan`, `Aiden` (English natives), `Ono_Anna` (JP), `Sohee` (KR). There is no French native preset. Expect a light accent on French. For native French, clone a French reference instead.
 
@@ -102,7 +97,7 @@ python audiobook.py book.md \
   --lang french -o out/book.wav
 ```
 
-### Design a voice (VoiceDesign)
+### Design a voice with VoiceDesign
 
 Describe timbre, age, gender, pace, and emotion in the target language.
 
@@ -119,7 +114,7 @@ Then reuse the voice as a clone reference for consistency across books.
 
 - `--say-numbers` rewrites emails, phone numbers, postal codes, decimals, and integers into spoken French before synthesis. See the pronunciation section below.
 - `--temperature` defaults to 0.9. Never pass 0: the model loops and emits minutes of audio.
-- `--max-tokens` defaults to a per-chunk cap (2.2x chunk length), which stops runaway loops.
+- `--max-tokens` defaults to a per-chunk cap (2.2x chunk length). This stops runaway loops.
 - `--chunk-chars 320` sets the target chunk size. `--hard-max 600` sets the hard cap.
 - `--pause 0.45` sets the pause between chunks. `--paragraph-pause 0.9` sets the pause at paragraph breaks.
 - `--work-dir` sets the chunk cache directory (default `<output>.parts`). Resume is automatic.
@@ -128,7 +123,7 @@ Then reuse the voice as a clone reference for consistency across books.
 
 The tool keeps per-chunk wav files in `<output>.parts/`. Delete one file to regenerate only that chunk.
 
-### OpenAI-compatible API
+### Call the OpenAI-compatible API
 
 ```bash
 mlx_audio.server --host 127.0.0.1 --port 8000 &
@@ -140,7 +135,26 @@ curl -X POST http://127.0.0.1:8000/v1/audio/speech \
 
 The endpoint also accepts `instruct`, `ref_audio`, and `ref_text`. It does not stream.
 
-## Numbers, phones, emails, English words
+## Evaluation
+
+### Performance on an M5 with 32 GB
+
+Test: 1.7B model, French text with real accents, 6 chunks, 808 characters.
+
+| Mode | Audio | Compute | RTF | Peak RAM |
+| --- | --- | --- | --- | --- |
+| CustomVoice `Ryan` 8-bit | 61.0 s | 25.6 s | 2.38x | 5.6 GB |
+| VoiceDesign 8-bit | 67.7 s | 28.5 s | 2.37x | 5.6 GB |
+| Base clone 8-bit | 54.5 s | 25.6 s | 2.13x | 5.6 GB |
+| Base clone bf16 | 54.8 s | 42.3 s | 1.29x | 7.4 GB |
+| Marius clone 8-bit | 48.2 s | 22.2 s | 2.01x | 5.6 GB |
+| Marius clone bf16 | 50.1 s | 34.7 s | 1.34x | 7.4 GB |
+
+RTF means audio seconds per compute second. A higher value is better. One hour of audiobook takes about 25 minutes of compute at 8-bit and about 47 minutes at bf16. Model load takes about 1.5 s when warm and 20 s when cold. Whisper-large-v3-turbo retranscription of all outputs gives clean French with no dropped words.
+
+8-bit is 1.5 to 1.7 times faster than bf16. Nobody has verified the difference by ear yet. ASR is clean on both, including accents and consonants. Keep bf16 when fidelity matters. Use 8-bit for bulk generation.
+
+### Numbers, phones, emails, and English words
 
 Tests used the Marius clone, bf16, isolated sentences, and transcription with parakeet (literal) and whisper (normalizing). Audio files are in `out/variants_prononciation/`.
 
@@ -161,7 +175,7 @@ Tests used the Marius clone, bf16, isolated sentences, and transcription with pa
 
 Emails remain the weak spot. The model reads the spelled form, but no ASR here confirms that "arobase" lands cleanly. When an address matters, read it in prose instead of reading an email.
 
-## Evaluation
+### Golden evaluation
 
 The golden dataset for spoken forms and emails lives in `evals/emails.jsonl`. Text checks run without a model:
 
@@ -177,7 +191,7 @@ bin/eval --audio --limit 2 --threshold 0.6
 
 The check writes wav files and an optional JSON report to `out/eval/`. The current audio baseline on emails is low. The dataset tracks this known weak spot.
 
-## Known limits
+### Known limits
 
 - Diacritics matter. The model reads the literal spelling. An ASCII file ("mouille", "charge", "brule") is pronounced that way. `audiobook.py` warns when French text has zero diacritics.
 - This is not a realtime voice agent. Batch speed is about 2x faster than realtime, and first-token latency is seconds.
@@ -185,7 +199,7 @@ The check writes wav files and an optional JSON report to `out/eval/`. The curre
 - Long text is chunked, so prosody does not span chunk boundaries. Keep chunks sentence-aligned.
 - Cloning requires consent and rights for the reference audio.
 
-## Alternatives not installed
+### Alternatives not installed
 
 - `llama.cpp` `llama-tts` (brew `llama.cpp` 0.9.0, GGUF Q4/Q8): one binary, Metal, `--tts-lang fr`, cloning via `--tts-speaker-file`. It has no preset voices, no VoiceDesign, and no server.
 - Official `qwen-tts` package on PyTorch MPS: reference implementation. It needs float32 for cloning, about 10 GB of RAM, and much more time. Use it only for parity checks.
