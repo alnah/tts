@@ -2,17 +2,11 @@
 
 `scripts/tdd_gate.py` enforces the red, green, and refactor phases around one implementation session. The model can make mistakes. The gate checks the files, hashes, and command results.
 
-## Situation
-
 The harness needs a clean working tree and a commit. It tracks state in `.tdd/`, which is ignored by Git. Start one session for one feature or bug fix.
-
-## Problem
 
 An agent can edit tests during green, call a compile error a red test, or approve its own work. File hashes and phase commands catch those mistakes. They do not prove that a test is meaningful, so the gate also needs review and isolation.
 
-## Response
-
-### Setup
+## Setup
 
 ```sh
 scripts/tdd_gate.py start --feature <id> --tests '<glob>' --test-cmd '<focused test command>' --check-cmd 'scripts/check.py'
@@ -26,7 +20,7 @@ scripts/tdd_gate.py start --feature spoken-forms --tests 'tests/**' --test-cmd '
 
 Use `--tests` more than once for several patterns. Use `--red-failure-regex` when the test runner needs a specific failure marker, so a compile error does not count as red. `--max-attempts` defaults to 3.
 
-### Phase rules
+## Phase rules
 
 | Phase | Command | Allowed changes | Gate |
 | --- | --- | --- | --- |
@@ -37,13 +31,13 @@ Use `--tests` more than once for several patterns. Use `--red-failure-regex` whe
 
 `scripts/tdd_gate.py status` prints the phase, base commit, attempts, and changed files.
 
-### Red test quality
+## Red test quality
 
 A non-zero exit is not enough. A syntax error or an import error is not a red test. Set `--red-failure-regex` for the test runner failure text, or ask a human to read the failure before the green phase.
 
 For text rules, security, and bug fixes, a human or a fresh test-only session reviews the red test. The author of the implementation does not approve its own test.
 
-### Isolation
+## Isolation
 
 `scripts/tdd_gate.py` checks `git diff --name-only` and test file hashes. It does not prevent an agent from editing a file and reverting it. Add these layers:
 
@@ -51,13 +45,11 @@ For text rules, security, and bug fixes, a human or a fresh test-only session re
 - Pre-commit and pre-push hooks for fast local checks. `git commit --no-verify` bypasses them.
 - CI as the final remote gate.
 
-## Evaluation
+## Fresh review
 
-### Fresh review
+After `refactor`, start a new session. Give it `.tdd/evidence/review.md`, `.tdd/evidence/review.diff`, the tests, the contracts, and the repository rules. The reviewer reports findings. A human decides and merges.
 
-After `refactor`, start a new session. Give it `.tdd/evidence/review.md`, `.tdd/evidence/review.diff`, the tests, the contracts, and the repository rules. Do not give it the author's chat history. The reviewer reports findings. A human decides and merges.
-
-### Limits
+## Limits
 
 - The gate knows test paths only from `--tests` patterns. Configure them per stack.
 - The gate records local evidence in `.tdd/evidence/`. Do not commit it if logs may contain secrets.
