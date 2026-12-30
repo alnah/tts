@@ -4,90 +4,45 @@ Copy a template and keep only the elements that answer your question. Delete the
 
 ## Situation
 
-Use a template when a diagram needs to answer one system question. Each template below starts with that question. For rules and diagram lifetimes, see [README.md](README.md).
+Use a template when a diagram needs to answer one question. Existing views live in [pipeline.md](pipeline.md). For rules and diagram lifetimes, see [README.md](README.md).
 
 ## Problem
 
-A diagram with too many boxes hides the answer. A copied template can also keep irrelevant elements. Start from the question, then remove every element that does not support it.
+A copied template can keep irrelevant elements and hide the answer. Start from the question, then remove every element that does not support it.
 
 ## Response
 
-### System context
+### Pipeline flowchart
 
-Question: who uses the system, and which external systems does it call?
-
-```mermaid
-C4Context
-  title System context for <system>
-  Person(user, "User", "Short description")
-  System(system, "<System>", "Short description")
-  Rel(user, system, "Uses")
-```
-
-### Container view
-
-Question: which applications, services, or stores make up the system?
+Question: which steps turn an input file into an output wav file?
 
 ```mermaid
-C4Container
-  title Container diagram for <system>
-  Person(user, "User")
-  System_Boundary(boundary, "<System>") {
-    Container(api, "API", "Technology", "Short description")
-    ContainerDb(db, "Database", "Technology", "Stores data")
-  }
-  Rel(user, api, "Uses", "HTTPS")
-  Rel(api, db, "Reads and writes", "SQL")
-```
-
-### Domain classes
-
-Question: which classes and relations define a key domain area?
-
-```mermaid
-classDiagram
-  class Order {
-    +id: string
-    +submit(): void
-  }
-  class Customer {
-    +id: string
-  }
-  Customer "1" --> "*" Order : places
-```
-
-Use this template for a small area. Generate a larger class view from the code when possible.
-
-### State machine
-
-Question: which states exist, and which transitions are allowed?
-
-```mermaid
-stateDiagram-v2
-  [*] --> Draft
-  Draft --> Submitted: submit
-  Submitted --> Accepted: approve
-  Submitted --> Rejected: reject
-  Accepted --> [*]
-  Rejected --> [*]
+flowchart LR
+  input["Input"] --> prepare["prepare"]
+  prepare --> chunks["split chunks"]
+  chunks --> cache{"cached?"}
+  cache -- yes --> concat["concatenate"]
+  cache -- no --> generate["generate"]
+  generate --> concat
+  concat --> output["output wav"]
 ```
 
 ### Call sequence
 
-Question: which calls happen, in which order, and with which timeouts?
+Question: which calls happen, in which order?
 
 ```mermaid
 sequenceDiagram
-  actor User
-  participant API
-  participant Service
-  participant DB
-  User->>API: POST /orders
-  API->>Service: createOrder(data)
-  Service->>DB: insert(order)
-  DB-->>Service: order id
-  Service-->>API: order
-  API-->>User: 201 Created
+  participant CLI
+  participant Cache
+  participant Model
+  CLI->>Cache: read chunk
+  alt cached
+    Cache-->>CLI: chunk audio
+  else missing
+    CLI->>Model: generate chunk
+    Model-->>CLI: chunk audio
+  end
 ```
 
 ## Evaluation
