@@ -2,11 +2,9 @@
 
 This folder holds one directory per feature. Each feature directory holds the specification, the plan, the tasks, and the supporting research.
 
-## Situation
-
 Start from [0000-template](0000-template/). `docs/spec.md` holds the project goals. `specs/` holds each feature change.
 
-### Folder layout
+## Folder layout
 
 ```
 specs/
@@ -22,13 +20,9 @@ specs/
 
 The feature number is sequential. Use a short kebab-case name.
 
-## Problem
-
 A feature can drift from the project goals when the specification mixes problem and implementation. Unclear steps also leave open gaps before implementation. The flow and rules below keep each feature bounded and reviewable.
 
-## Response
-
-### Flow
+## Flow
 
 1. Write `spec.md`: problem, user stories, requirements, and success criteria.
 2. Resolve open points in `spec.md`.
@@ -38,7 +32,7 @@ A feature can drift from the project goals when the specification mixes problem 
 6. Implement one task at a time with tests.
 7. Check remaining gaps and update the documents.
 
-### Files
+## Files
 
 | File | Contents |
 | --- | --- |
@@ -50,7 +44,7 @@ A feature can drift from the project goals when the specification mixes problem 
 | `contracts/` | Public interfaces and schemas |
 | `checklists/` | Review checklists for this feature |
 
-### Rules
+## Rules
 
 - The specification states the problem and the expected outcome. It does not choose the implementation.
 - The plan must pass the repository checks. A violation needs a written justification.
@@ -59,8 +53,6 @@ A feature can drift from the project goals when the specification mixes problem 
 - A change that contradicts an ADR stops until a maintainer decides.
 - `docs/spec.md` holds the project goals. `specs/` holds each feature change.
 
-## Evaluation
-
-### Status
+## Status
 
 A feature is ready for implementation when the reviewer accepts `spec.md`, `plan.md`, and `tasks.md`. A feature is complete when `scripts/check.py` is green and a human approves the pull request.
