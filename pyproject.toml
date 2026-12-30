@@ -22,6 +22,7 @@ dev = [
   "hatchling",
   "mypy",
   "pytest",
+  "pytest-cov>=7.1.0",
   "ruff",
 ]
 
@@ -48,3 +49,18 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+strict_config = true
+strict_markers = true
+filterwarnings = ["error"]
+markers = [
+  "slow: marks tests as slow",
+  "model: requires an MLX model on Apple Silicon",
+  "eval: audio or ASR evaluation",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["audiobook"]
+
+[tool.coverage.report]
+show_missing = true
