@@ -2,7 +2,17 @@
 
 Tests form the deterministic gate of the repository. They describe the expected behaviour and catch regressions when the code changes. Write tests alongside the code.
 
-## Strategy
+## Situation
+
+Use this guide for new features, bug fixes, and changes to rendered output. Tests run locally through `bin/test` and `bin/check`. CI runs `bin/check` on every pull request.
+
+## Problem
+
+Tests can pass while missing edge cases or checking implementation details. Slow or flaky tests weaken the gate. Non-deterministic output needs a different check from a fixed unit test. A coverage number alone does not show whether the assertions are useful.
+
+## Response
+
+### Strategy
 
 1. Write example tests for each behaviour.
 2. Write property tests for invariants that must hold across many inputs.
@@ -10,7 +20,7 @@ Tests form the deterministic gate of the repository. They describe the expected 
 4. Add a regression test for every bug fix.
 5. Add a fixture or a test when rendered output changes.
 
-## Test-driven loop
+### Test-driven loop
 
 1. Write a failing test for the next behaviour.
 2. Run it and confirm the failure.
@@ -18,7 +28,7 @@ Tests form the deterministic gate of the repository. They describe the expected 
 4. Refactor while the tests stay green.
 5. Run `bin/check`.
 
-## Test sizes
+### Test sizes
 
 | Size | Speed | Allowed to do | Use for |
 | --- | --- | --- | --- |
@@ -28,7 +38,7 @@ Tests form the deterministic gate of the repository. They describe the expected 
 
 Most tests should be small. Google uses a target mix of about 80% unit tests and 20% broader tests. Treat the mix as a heuristic.
 
-## Edge cases
+### Edge cases
 
 Test the public boundary with these cases when they apply:
 
@@ -38,15 +48,15 @@ Test the public boundary with these cases when they apply:
 - timeout and retry
 - duplicate or out-of-order events
 
-## Fakes and fixtures
+### Fakes and fixtures
 
 Use a simple in-memory fake or a real fixture before a complex mock. A mock that records every call couples the test to implementation details. Use a real dependency or container when the integration path matters. Examples: Testcontainers for a database or service, and SQLite in memory for a small local store.
 
-## Non-deterministic output
+### Non-deterministic output
 
 For LLM calls, scraping, or external APIs, add a golden dataset and an evaluation. Define a pass threshold and compare the result over time. Keep the dataset under version control. Keep unit tests deterministic.
 
-## Properties
+### Properties
 
 Use property-based tests when the input domain is large. A property test describes a rule and generates inputs, including edge cases. Examples of libraries:
 
@@ -54,14 +64,14 @@ Use property-based tests when the input domain is large. A property test describ
 - JavaScript and TypeScript: fast-check
 - Rust: proptest
 
-## Fixtures
+### Fixtures
 
 - Store input data in fixtures, not in string lists inside a test file.
 - Name the fixture after the behaviour it covers.
 - One fixture must not hide another. If two paths flatten to the same name, rename one.
 - Keep large visual baselines out of the unit suite.
 
-## Gates
+### Gates
 
 - `bin/test` runs the test suite.
 - `bin/check` runs every gate in order.
@@ -69,33 +79,34 @@ Use property-based tests when the input domain is large. A property test describ
 - Fast tests run before merge. Slow tests run after merge or on a schedule. A failing test must be fixed or disabled with a linked issue.
 - Do not add a gate that fails for a known flaky test without a plan to fix it.
 
-## Security and memory checks
+### Security and memory checks
 
 Add sanitizers or fuzzing when the language supports them and the code handles untrusted input or manual memory management. Example: AddressSanitizer detects out-of-bounds access and use-after-free in C and C++ code.
 
-## Debugging
+### Debugging
 
 Write a failing test that reproduces the bug. Reproduce, isolate, state a hypothesis, prove it, fix the cause, and keep the test. Use `git bisect` to find the commit that introduced a regression.
 
 Use structured logs with a request or trace ID. Add OpenTelemetry traces for distributed flows and an error tracker such as Sentry for exceptions. Remove secrets and personal data from logs.
 
-## Coverage and mutation
+### Coverage and mutation
 
 Coverage shows which lines ran. It does not show whether the assertions are useful. Use coverage to find missing paths. Do not set a coverage target without a reason. Mutation testing can check the strength of the tests. Add it when the suite is stable.
 
-## Default quality settings
+### Default quality settings
 
 - Coverage: no fixed threshold at the start. Review uncovered paths in each change.
 - Mutation testing: add it for critical business rules when the suite is stable.
 - Sanitizers and fuzzing: add them for memory-unsafe code and untrusted input.
 - Slow tests: run them on a schedule or after merge, not on every commit.
 
-## TDD phase gate
+### TDD phase gate
 
 Use `bin/tdd` and [tdd-gate.md](tdd-gate.md) to lock red, green, and refactor around one implementation session. The gate checks file paths, test hashes, and command exit codes.
 
+## Evaluation
 
-## Evidence
+### Evidence
 
 For a behaviour change, put the command and its output in the pull request:
 

@@ -7,13 +7,7 @@ description: Write and audit design documents, README files, specifications, cha
 
 ## When to use
 
-Use this skill when:
-
-- A public API or user-visible behaviour changes.
-- A new feature needs a specification.
-- An existing decision record needs an update.
-- A reader finds two documents that disagree.
-- A document may describe old code.
+Use this skill when a public API or user-visible behaviour changes, a new feature needs a specification, an existing decision record needs an update, a reader finds two documents that disagree, or a document may describe old code.
 
 Do not use this skill for a new decision record, obvious code, commented-out code, an incident postmortem, or a throwaway prototype.
 

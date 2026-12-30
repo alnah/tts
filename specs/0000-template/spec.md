@@ -7,11 +7,13 @@
 | Status | Draft |
 | Input | [User request or summary] |
 
-## User scenarios and testing
+## Situation
+
+### User scenarios and testing
 
 User stories are ordered by priority. Each story must be testable on its own. A P1 story delivers a useful minimum.
 
-### User story 1: [Title] (Priority: P1)
+#### User story 1: [Title] (Priority: P1)
 
 [Describe the user journey in plain language.]
 
@@ -24,7 +26,7 @@ User stories are ordered by priority. Each story must be testable on its own. A 
 1. **Given** [initial state], **When** [action], **Then** [expected result].
 2. **Given** [initial state], **When** [action], **Then** [expected result].
 
-### User story 2: [Title] (Priority: P2)
+#### User story 2: [Title] (Priority: P2)
 
 [Describe the user journey.]
 
@@ -36,7 +38,21 @@ User stories are ordered by priority. Each story must be testable on its own. A 
 
 1. **Given** [initial state], **When** [action], **Then** [expected result].
 
-## Requirements
+## Problem
+
+### Out of scope
+
+- [What this feature does not change.]
+
+### Assumptions and open questions
+
+- [Assumption or open question, owner, due date.]
+
+### Edge cases
+
+- [Case and expected result.]
+
+## Response
 
 ### Functional requirements
 
@@ -47,19 +63,9 @@ User stories are ordered by priority. Each story must be testable on its own. A 
 
 - [Entity]: [What it represents and its key fields.]
 
-### Out of scope
+## Evaluation
 
-- [What this feature does not change.]
-
-## Success criteria
+### Success criteria
 
 - **SC-001**: [Measurable outcome.]
 - **SC-002**: [Measurable outcome.]
-
-## Assumptions and open questions
-
-- [Assumption or open question, owner, due date.]
-
-## Edge cases
-
-- [Case and expected result.]

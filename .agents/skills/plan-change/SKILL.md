@@ -7,12 +7,7 @@ description: Frame a change before coding. Use when starting a project or featur
 
 ## When to use
 
-Use this skill when:
-
-- A project or feature needs a one-page brief.
-- A choice is expensive to reverse.
-- A design needs a short plan before code.
-- A task touches more than one file or a public contract.
+Use this skill when a project or feature needs a one-page brief, a choice is expensive to reverse, a design needs a short plan before code, or a task touches more than one file or a public contract.
 
 ## Steps
 
