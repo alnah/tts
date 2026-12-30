@@ -8,8 +8,6 @@ Project goals live in [spec.md](spec.md). Design trade-offs live in `design/`. E
 
 Feature specifications live in [../specs/README.md](../specs/README.md). Agent skills live in [../.agents/README.md](../.agents/README.md).
 
-## Problem
-
 Documents become stale when code changes without a matching update. Readers also need a clear reading order when the folder grows. Broken links and orphaned records slow every review.
 
 ## Reading order and rules
@@ -28,8 +26,6 @@ Rules:
 - Remove a document when it no longer describes the project. Git keeps the history.
 - Use short headings and direct sentences.
 - Run `scripts/check-doc-drift.sh <code_path> <doc_path>` when you change code that a document describes. The script reports `stale`, `current`, or `can't tell`. It does not prove that the document is correct.
-
-## Evaluation
 
 Use this table to find a document and its owner.
 
