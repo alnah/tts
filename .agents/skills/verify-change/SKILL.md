@@ -7,12 +7,7 @@ description: Verify a change and prepare a fresh review. Use when checking edge 
 
 ## When to use
 
-Use this skill when:
-
-- A behaviour change needs a test.
-- A bug needs a reproduction.
-- A feature calls an LLM, scrapes a page, or depends on an external service.
-- A pull request is ready for review.
+Use this skill when a behaviour change needs a test, a bug needs a reproduction, a feature calls an LLM, scrapes a page, or depends on an external service, or a pull request is ready for review.
 
 ## Steps
 
