@@ -1,6 +1,6 @@
 ---
 name: review-text
-description: Review repository text for plain language, typography, and banned phrases. Use before a documentation pull request or after a large generated edit.
+description: Review TTS repository Markdown for plain language, typography, and banned phrases. Use before a documentation pull request or after a large generated edit.
 ---
 
 # Review text
