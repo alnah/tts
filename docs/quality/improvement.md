@@ -4,11 +4,11 @@ Improve the code in small steps. Keep a refactor separate from a feature change.
 
 ## Situation
 
-Use this guide when code works but needs cleanup, or when a measured bottleneck limits the product. Every change keeps the test suite green.
+Use this guide when code works but needs cleanup, or when a measured bottleneck limits batch generation. Every change keeps the test suite green.
 
 ## Problem
 
-Refactors can silently change behaviour. Optimizations can add complexity without improving the real bottleneck. A release without a rollback path also turns a small defect into an outage.
+Refactors can silently change behaviour. Optimizations can add complexity without improving the real bottleneck. Large outputs and long runs can also hide regressions in speed or memory.
 
 ## Response
 
@@ -24,34 +24,34 @@ Refactors can silently change behaviour. Optimizations can add complexity withou
 
 Measure before you change the code.
 
-1. Define the bottleneck in a number: latency, throughput, memory, or cost.
-2. Profile or benchmark the path.
+1. Define the bottleneck in a number: RTF, peak memory, load time, or wall time.
+2. Profile or benchmark the path with a fixed French sample.
 3. Change the algorithm or the architecture first.
-4. Measure again.
+4. Measure again on the same machine and sample.
 
-Common bottlenecks:
+Common bottlenecks in this project:
 
-- network round trips and API calls
-- N+1 database queries
-- repeated calls to an LLM or external service
-- missing indexes
-- unnecessary allocations and copies
-- work done inside a loop that can move outside it
+- repeated model loads
+- chunk size that is too small or too large
+- duplicate chunk synthesis when the cache already has a valid wav
+- repeated text normalisation or spoken-form expansion
+- runaway chunks that hit the token cap
+- unnecessary array copies during concatenation
 
-Use batching, streaming, indexes, and caching before micro-optimization. Move invariants such as compiled regular expressions and HTTP clients outside the loop. Set a cache expiry and a cache key that you can explain.
+Use batching, caching, and sentence-aligned chunks before micro-optimization. Keep cache keys and cache expiry easy to explain.
 
 ### Tools
 
-- Profilers and flame graphs.
-- Benchmarks: `go test -bench`, `pytest-benchmark`, `hyperfine`.
-- OpenTelemetry traces for network and service latency.
-- AST tools and codemods such as `ast-grep`.
+- `scripts/check.py` and `scripts/test.py`.
+- `scripts/eval_emails.py` for spoken-form checks.
+- `/usr/bin/time -l` and Activity Monitor for peak memory on macOS.
+- Small benchmark scripts under `.tdd/eval/` only.
 
 ## Evaluation
 
 ### Release checks
 
-- Measure deployment frequency, error rate, latency, and cost per request.
-- Use a feature flag when a change needs a gradual release.
-- Keep a tested rollback path.
-- Record the result of a performance change in the pull request.
+- Update `CHANGELOG.md` before a tag.
+- Run `scripts/check.py` on the tagged commit.
+- Keep a known good output wav and chunk cache path for rollback.
+- Record before and after RTF and memory for performance changes.
