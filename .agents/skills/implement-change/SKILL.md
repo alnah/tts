@@ -9,7 +9,7 @@ description: Implement an approved TTS change with the deterministic TDD phase g
 
 Use this skill when a specification, design, interfaces, and fake inputs are ready. Also use it when a feature needs one testable vertical slice, a bug fix needs a failing test before the code change, generated code needs review and integration, or functions need cleanup without changing behavior.
 
-Return to planning when the problem, decision, or design is still open. Hand off to verification after the cycle. Do not load another skill unless the task moves to that phase.
+Return to planning when the problem, decision, or design is still open. Hand off to verification after the cycle.
 
 ## Steps
 
