@@ -1,5 +1,4 @@
 # Single entry points for local checks. Requires `just`.
-# The scripts in scripts/ come from a language adapter.
 
 check:
     scripts/check.py
