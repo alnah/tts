@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Tooling chain: format check mode, repository checks, Dependabot uv updates, strict pytest with branch coverage, pre-commit hooks, vulture, validate-pyproject, actionlint, and golden spoken-form evaluation with optional ASR.
+- Chunk synthesis helpers cover generation, cache hit, overwrite, empty audio, and pause concatenation through a fake generator.
 - Project-keel layout: docs, ADRs, design and architecture records, quality guides, operations runbook, agent skills, and gates.
 - Python adapter gates in `bin/` (`format`, `lint`, `typecheck`, `test`, `build`, `check`, `tdd`).
 - Unit tests for text helpers and chunk planning.
