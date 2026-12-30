@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Check Markdown files for forbidden typography and inflated prose patterns.
 
-The rules follow the Skixx text contract: check tracked and non-ignored files,
-report every finding, and ignore fenced code blocks.
+Check tracked and non-ignored files, report every finding, and ignore fenced code blocks.
 """
 
 from __future__ import annotations
