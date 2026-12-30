@@ -33,7 +33,7 @@ Apply these rules to human-written and AI-generated code.
 
 ## Reporting
 
-Use GitHub private vulnerability reporting as described in [SECURITY.md](../../SECURITY.md). Do not open a public issue for an unpatched vulnerability.
+Use GitHub private vulnerability reporting. Do not open a public issue for an unpatched vulnerability.
 
 ## Runtime limits
 

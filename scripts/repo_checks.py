@@ -13,7 +13,6 @@ SKILL_HEADINGS = ("## When to use", "## Steps", "## Checks")
 REQUIRED = [
     "README.md",
     "AGENTS.md",
-    "CONTRIBUTING.md",
     "CHANGELOG.md",
     "LICENSE",
     "docs/spec.md",
@@ -31,9 +30,6 @@ REQUIRED = [
     "docs/quality/review.md",
     "docs/quality/security.md",
     "docs/quality/improvement.md",
-    "docs/quality/audit.md",
-    "scripts/audit-repo.sh",
-    "scripts/audit_repo.py",
     "docs/operations/runbook.md",
     "docs/operations/postmortem.md",
     "docs/operations/repository-setup.md",
@@ -46,14 +42,12 @@ REQUIRED = [
     "scripts/test_tdd_gate.py",
     "scripts/check-text.sh",
     "scripts/check-doc-drift.sh",
-    "adapters/README.md",
     "specs/README.md",
     ".github/workflows/ci.yml",
     ".agents/README.md",
     "docs/agents/skill-evaluation.md",
     ".github/CODEOWNERS",
     ".github/labels.yml",
-    "SECURITY.md",
 ]
 
 SKIP_DIRS = {".git", ".tdd", ".venv", "venv", "models", "out", "dist", "build", "node_modules", ".ruff_cache", ".mypy_cache", ".pytest_cache"}

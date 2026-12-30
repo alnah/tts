@@ -94,9 +94,6 @@ Coverage shows which lines ran. It does not show whether the assertions are usef
 
 Use `bin/tdd` and [tdd-gate.md](tdd-gate.md) to lock red, green, and refactor around one implementation session. The gate checks file paths, test hashes, and command exit codes.
 
-## Audit
-
-Use [audit.md](audit.md) to evaluate another repository. The audit is read-only and reports evidence gaps.
 
 ## Evidence
 

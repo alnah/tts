@@ -8,7 +8,7 @@ This folder holds project records. Each document has one owner and one purpose. 
 2. [Design documents](design/README.md) and [design rules](design/principles.md): trade-offs, types, and boundaries.
 3. [Decision records](adr/README.md): choices that are expensive to reverse.
 4. [Architecture diagrams](architecture/README.md): system structure and behaviour views.
-5. Quality rules: [coding](quality/coding.md), [TDD gate](quality/tdd-gate.md), [testing](quality/testing.md), [review](quality/review.md), [security](quality/security.md), [improvement](quality/improvement.md), and [audit](quality/audit.md).
+5. Quality rules: [coding](quality/coding.md), [TDD gate](quality/tdd-gate.md), [testing](quality/testing.md), [review](quality/review.md), [security](quality/security.md), and [improvement](quality/improvement.md).
 6. [Runbook](operations/runbook.md) and [postmortem](operations/postmortem.md): operations.
 7. [AI workflow](agents/ai-workflow.md): rules for AI-assisted work.
 
@@ -37,7 +37,6 @@ Feature specifications live in [../specs/README.md](../specs/README.md). The pro
 | [quality/review.md](quality/review.md) | Review checklist | @alnah |
 | [quality/security.md](quality/security.md) | Security rules | @alnah |
 | [quality/improvement.md](quality/improvement.md) | Refactoring, performance, release checks | @alnah |
-| [quality/audit.md](quality/audit.md) | Static audit guide for another repository | @alnah |
 | [quality/tdd-gate.md](quality/tdd-gate.md) | Deterministic red, green, refactor phase gate | @alnah |
 | [operations/repository-setup.md](operations/repository-setup.md) | GitHub settings: branch protection, labels, security, release | @alnah |
 | [operations/runbook.md](operations/runbook.md) | Deploy, rollback, and incident steps | @alnah |

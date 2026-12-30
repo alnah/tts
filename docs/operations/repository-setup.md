@@ -55,7 +55,6 @@ Create the labels in `.github/labels.yml`: `feature`, `bug`, `docs`, `security`,
 
 - Enable private vulnerability reporting in the Security settings when available.
 - Enable secret scanning and push protection when available.
-- Keep the reporting steps in `SECURITY.md` current.
 - Add a security contact or team for private reports.
 - On private GitHub Free, report through a private channel or a direct contact instead of public issues.
 

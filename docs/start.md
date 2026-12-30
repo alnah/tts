@@ -17,7 +17,7 @@ Tools: Markdown in Git, Mermaid diagrams, and an AI assistant in review mode.
 
 Make the repeatable checks automatic before the first feature.
 
-1. Choose a stack adapter in [adapters/](../adapters/README.md). Copy its scripts into `bin/` and install its tools.
+1. Install the project stack tools and keep the gate scripts in `bin/`.
 2. Run `bin/check`. Keep it green from the first commit.
 3. Set the formatter, linter, and strict type checks in the adapter.
 4. Write [AGENTS.md](../AGENTS.md) with only what the tools cannot infer: architecture conventions, library choices, test and build commands, and explicit bans.
@@ -63,7 +63,7 @@ No single check is enough. Combine independent safety nets.
 6. Use `git bisect` to find a regression commit.
 7. Keep pull requests short. Let CI catch mechanical issues. Focus human review on architecture, business logic, and security.
 8. Use structured logs with a trace ID, OpenTelemetry traces, and an error tracker where needed.
-9. Follow [testing.md](quality/testing.md), [review.md](quality/review.md), [SECURITY.md](../SECURITY.md), and the `verify-change` skill. Use a fresh session for review.
+9. Follow [testing.md](quality/testing.md), [review.md](quality/review.md), and the `verify-change` skill. Use a fresh session for review.
 
 ## Phase 6: Refactor, measure, and deliver
 
@@ -90,17 +90,7 @@ Tools: AST tools and codemods, profilers, benchmarks, CI/CD, and dependency and 
 5. Verification: [testing.md](quality/testing.md), evals, focused review
 6. Cleanup and production: [improvement.md](quality/improvement.md), [runbook.md](operations/runbook.md)
 
-## Audit another repository
-
-Read [audit.md](quality/audit.md) and run:
-
-```sh
-scripts/audit-repo.sh /path/to/repo /tmp/audit.md
-```
-
-The audit is static and read-only. It reports evidence gaps. Run target gates in an isolated environment.
-
 ## Optional processes
 
-- Feature specification flow with Spec Kit: [specs/README.md](../specs/README.md) and [adapters/spec-kit/README.md](../adapters/spec-kit/README.md).
+- Feature specification flow with Spec Kit: [specs/README.md](../specs/README.md).
 - Text, typography, and AI-writing review: [review-text skill](../.agents/skills/review-text/SKILL.md).

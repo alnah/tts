@@ -29,7 +29,7 @@ The feature number is sequential. Use a short kebab-case name. Start from [0000-
 7. Implement: `/speckit-implement`
 8. Check remaining gaps: `/speckit-converge`
 
-Run one step at a time. Review the result before you continue. For the exact syntax of your agent, see [../adapters/spec-kit/README.md](../adapters/spec-kit/README.md).
+Run one step at a time. Review the result before you continue. Use the command syntax of your agent integration.
 
 ## Files
 
