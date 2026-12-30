@@ -15,8 +15,6 @@ Read these files in order:
 5. [docs/adr/README.md](docs/adr/README.md): how this repository records decisions.
 6. [docs/architecture/README.md](docs/architecture/README.md): diagram rules.
 
-## Problem
-
 Several constraints can break a run or a review.
 
 1. Keep the pure text helpers in `audiobook.py` free of MLX imports. MLX loads lazily inside `main()` and `load_reference()`.
@@ -59,9 +57,7 @@ Commit rules:
 - Use `type: imperative summary`, with `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build`, or `ci`.
 - Do not commit secrets, `.env`, `.tdd/` evidence, build artifacts, or unrelated edits.
 
-## Evaluation
-
-### When to write a document
+## When to write a document
 
 | Situation | Document |
 | --- | --- |
@@ -71,7 +67,7 @@ Commit rules:
 | An architecture view needs an update | Diagram in `docs/architecture/` |
 | A process changes | Update the relevant guide in `docs/` |
 
-### Where the details live
+## Where the details live
 
 - Documentation map: [docs/README.md](docs/README.md)
 - Design documents: [docs/design/README.md](docs/design/README.md)
@@ -87,7 +83,7 @@ Commit rules:
 - AI workflow: [docs/agents/ai-workflow.md](docs/agents/ai-workflow.md)
 - Feature specifications: [specs/README.md](specs/README.md)
 
-### Facts not visible in the code
+## Facts not visible in the code
 
 - `ref/marius_ref.wav` comes from a user-provided `reference.mp3`. Rights and consent are required before sharing or publishing it.
 - Nobody has A/B-verified 8-bit and bf16 outputs by ear. ASR is clean on both.
