@@ -74,4 +74,4 @@ Independent test: [How to verify the story alone.]
 
 - Add tests for each user story when the specification requires them.
 - Do not add tests that the specification does not require unless the code covers a risky path.
-- Run `bin/check` before you mark a task complete.
+- Run `scripts/check.py` before you mark a task complete.

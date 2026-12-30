@@ -4,7 +4,7 @@ Tests form the deterministic gate of the repository. They describe the expected 
 
 ## Situation
 
-Use this guide for new features, bug fixes, and changes to rendered output. Tests run locally through `bin/test` and `bin/check`. CI runs `bin/check` on every pull request.
+Use this guide for new features, bug fixes, and changes to rendered output. Tests run locally through `scripts/test.py` and `scripts/check.py`. CI runs `scripts/check.py` on every pull request.
 
 ## Problem
 
@@ -26,7 +26,7 @@ Tests can pass while missing edge cases or checking implementation details. Slow
 2. Run it and confirm the failure.
 3. Write the smallest code that passes.
 4. Refactor while the tests stay green.
-5. Run `bin/check`.
+5. Run `scripts/check.py`.
 
 ### Test sizes
 
@@ -73,9 +73,9 @@ Use property-based tests when the input domain is large. A property test describ
 
 ### Gates
 
-- `bin/test` runs the test suite.
-- `bin/check` runs every gate in order.
-- CI runs `bin/check` on every pull request.
+- `scripts/test.py` runs the test suite.
+- `scripts/check.py` runs every gate in order.
+- CI runs `scripts/check.py` on every pull request.
 - Fast tests run before merge. Slow tests run after merge or on a schedule. A failing test must be fixed or disabled with a linked issue.
 - Do not add a gate that fails for a known flaky test without a plan to fix it.
 
@@ -102,7 +102,7 @@ Coverage shows which lines ran. It does not show whether the assertions are usef
 
 ### TDD phase gate
 
-Use `bin/tdd` and [tdd-gate.md](tdd-gate.md) to lock red, green, and refactor around one implementation session. The gate checks file paths, test hashes, and command exit codes.
+Use `scripts/tdd_gate.py` and [tdd-gate.md](tdd-gate.md) to lock red, green, and refactor around one implementation session. The gate checks file paths, test hashes, and command exit codes.
 
 ## Evaluation
 
@@ -111,7 +111,7 @@ Use `bin/tdd` and [tdd-gate.md](tdd-gate.md) to lock red, green, and refactor ar
 For a behaviour change, put the command and its output in the pull request:
 
 ```text
-bin/test
+scripts/test.py
 ```
 
 A statement that tests pass is not evidence.

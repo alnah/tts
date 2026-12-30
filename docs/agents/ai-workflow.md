@@ -1,6 +1,6 @@
 # AI workflow
 
-This guide explains how to work with an AI coding assistant in this repository. The rules do not depend on one provider or model. Use `bin/check` to verify assistant output. A human reviews and decides.
+This guide explains how to work with an AI coding assistant in this repository. The rules do not depend on one provider or model. Use `scripts/check.py` to verify assistant output. A human reviews and decides.
 
 ## Situation
 
@@ -24,13 +24,13 @@ Assistants can hide scope changes, add dependencies, or weaken checks when a pro
 
 1. Write or update the test first.
 2. Ask for the smallest change that makes the test pass.
-3. Run `bin/check` locally.
+3. Run `scripts/check.py` locally.
 4. Ask the assistant for the command it ran and the output. A summary is not evidence.
 5. Review the diff yourself. Look for hidden changes, new dependencies, and silent removals.
 
 ### Before you open a pull request
 
-1. Run `bin/check`.
+1. Run `scripts/check.py`.
 2. Put the command and its output in the pull request.
 3. Ask for a fresh review from a human or an agent that does not share the author's chat history.
 4. Scan for secrets and new dependencies.

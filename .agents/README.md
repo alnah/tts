@@ -46,7 +46,7 @@ Follow the six phases in [../docs/start.md](../docs/start.md). Pick the skill fr
 | Moment | Skill | Trigger |
 | --- | --- | --- |
 | Phases 1 to 3: frame, design, plan | `plan-change` | New project or feature, new ADR, design trade-off, task plan |
-| Phase 4: implement | `implement-change` | Approved plan, design, interfaces, fake inputs, behavior-preserving refactor; one session with `bin/tdd` red, green, refactor |
+| Phase 4: implement | `implement-change` | Approved plan, design, interfaces, fake inputs, behavior-preserving refactor; one session with `scripts/tdd_gate.py` red, green, refactor |
 | When a decision or document changes | `write-docs` | Existing ADR update, design document, README, specification, changelog, stale document |
 | Phase 5: test, debug, review | `verify-change` | Behaviour change, bug, non-deterministic output, fresh pull request review |
 | Phase 6: refactor, measure, release | `deliver-change` | Bottleneck, feature flag, rollback, production check, postmortem |

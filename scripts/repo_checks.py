@@ -34,11 +34,10 @@ REQUIRED = [
     "docs/operations/postmortem.md",
     "docs/operations/repository-setup.md",
     "docs/agents/ai-workflow.md",
-    "bin/check",
-    "bin/README.md",
-    "bin/tdd",
-    "scripts/tdd-gate.sh",
+    "scripts/check.py",
+    "scripts/README.md",
     "scripts/tdd_gate.py",
+    "scripts/tdd-gate.sh",
     "scripts/test_tdd_gate.py",
     "scripts/check-text.sh",
     "scripts/check-doc-drift.sh",
@@ -168,7 +167,7 @@ def check_skills():
                 problems.append(f"{rel}: missing skill path {target}")
         if not rel.startswith(".agents/skills/"):
             continue
-        for match in re.finditer(r"`((?:bin|scripts)/[A-Za-z0-9_.-]+)", text):
+        for match in re.finditer(r"`(scripts/[A-Za-z0-9_.-]+)", text):
             if not os.path.exists(os.path.join(ROOT, match.group(1))):
                 problems.append(f"{rel}: missing command path {match.group(1)}")
 

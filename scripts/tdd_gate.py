@@ -190,7 +190,7 @@ def cmd_green(args, base):
     check = run_cmd(base, state["check_cmd"])
     check_log = write_log(base, "green-check.log", check)
     if check.returncode != 0:
-        fail(f"bin/check failed during green. Evidence: {check_log}")
+        fail(f"scripts/check.py failed during green. Evidence: {check_log}")
     state["phase"] = "refactor"
     state["green_log"] = log
     state["green_check_log"] = check_log
@@ -208,7 +208,7 @@ def cmd_refactor(args, base):
     check = run_cmd(base, state["check_cmd"])
     log = write_log(base, "refactor-check.log", check)
     if check.returncode != 0:
-        fail(f"bin/check failed during refactor. Evidence: {log}")
+        fail(f"scripts/check.py failed during refactor. Evidence: {log}")
     state["refactor_log"] = log
     state["phase"] = "review"
     save_state(base, state)
@@ -269,7 +269,7 @@ def main():
     p.add_argument("--feature", required=True)
     p.add_argument("--tests", action="append", required=True)
     p.add_argument("--test-cmd", required=True)
-    p.add_argument("--check-cmd", default="bin/check")
+    p.add_argument("--check-cmd", default="scripts/check.py")
     p.add_argument("--red-failure-regex", default="")
     p.add_argument("--max-attempts", type=int, default=3)
     p.set_defaults(func=cmd_start)

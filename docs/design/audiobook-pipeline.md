@@ -79,7 +79,7 @@ Tests call pure functions with fixed strings. Synthesis tests use a fake generat
 
 ### Validation
 
-- `bin/check` with unit tests for numbers, ordinals, spoken forms, normalisation, diacritics warning, and chunk splitting.
+- `scripts/check.py` with unit tests for numbers, ordinals, spoken forms, normalisation, diacritics warning, and chunk splitting.
 - Manual synthesis check with `--dry-run` and a small sample.
 
 ### Links

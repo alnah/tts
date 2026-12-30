@@ -15,7 +15,7 @@ The `Unreleased` section lists changes that are ready but not tagged yet. Start 
 - Tooling chain: format check mode, repository checks, Dependabot `uv` updates, strict pytest with branch coverage, pre-commit hooks, vulture, validate-pyproject, actionlint, and golden spoken-form evaluation with optional ASR.
 - Chunk synthesis helpers cover generation, cache hit, overwrite, empty audio, and pause concatenation through a fake generator.
 - Project-keel layout: docs, ADRs, design and architecture records, quality guides, operations runbook, agent skills, and gates.
-- Python adapter gates in `bin/` (`format`, `lint`, `typecheck`, `test`, `build`, `check`, `tdd`).
+- Python gate entrypoints in `scripts/` (`format`, `lint`, `typecheck`, `test`, `build`, `check`, `tdd`).
 - Unit tests for text helpers and chunk planning.
 - `pyproject.toml` with optional `tts` extra for `mlx-audio` and a `uv.lock` lock file.
 - Fix paragraph-break flags in `split_chunks` so the pause lands between paragraphs.
@@ -24,7 +24,7 @@ The `Unreleased` section lists changes that are ready but not tagged yet. Start 
 #### Changed
 
 - Manage dependencies with `uv` and `pyproject.toml` instead of `requirements.txt`.
-- Move command logic to Python: `bin/*` executables delegate to Python modules in `scripts/`. Shell files under `scripts/` stay as thin wrappers for project-keel compatibility.
+- Keep command entrypoints directly in `scripts/`. Remove the extra wrapper directory and call the Python entrypoints directly.
 
 #### Fixed
 

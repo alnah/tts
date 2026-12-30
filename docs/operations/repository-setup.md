@@ -10,7 +10,7 @@ GitHub stores these settings outside the repository. Run these steps after the f
 - Dependabot vulnerability alerts and automated security fixes enabled.
 - The repository switched from private to public with backup branch `backup/2026-12-30-public-repo`.
 - Branch protection, rulesets, secret scanning, and private vulnerability reporting are available on the public repository. Configure them in the repository settings.
-- Local gates run through `bin/check` and the local `pre-push` hook.
+- Local gates run through `scripts/check.py` and the local `pre-push` hook.
 
 ### Create a project from the template
 
@@ -35,7 +35,7 @@ git push -u origin main
 
 ### Plan limits
 
-On GitHub Free with a private repository, the branch protection API returns `403 Upgrade to GitHub Pro or make this repository public`. The local-only flow applies there: no server protection, and `bin/check` plus the local `pre-push` hook guard pushes.
+On GitHub Free with a private repository, the branch protection API returns `403 Upgrade to GitHub Pro or make this repository public`. The local-only flow applies there: no server protection, and `scripts/check.py` plus the local `pre-push` hook guard pushes.
 
 A public window does not keep the settings. When you switch the repository back to private, branch protection, private vulnerability reporting, and secret scanning turn off. Keep a public repository or upgrade to GitHub Pro to retain server-side rules.
 
@@ -66,7 +66,7 @@ Create the labels in `.github/labels.yml`: `feature`, `bug`, `docs`, `security`,
 
 ### Documentation drift
 
-Add code and document pairs to `scripts/doc-drift-pairs.txt`. `bin/check` passes those pairs to `scripts/check-doc-drift.sh`. CI runs `bin/check`, so the pairs run on every pull request.
+Add code and document pairs to `scripts/doc-drift-pairs.txt`. `scripts/check.py` passes those pairs to `scripts/check-doc-drift.sh`. CI runs `scripts/check.py`, so the pairs run on every pull request.
 
 ## Evaluation
 

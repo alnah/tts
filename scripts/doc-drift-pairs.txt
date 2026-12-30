@@ -1,4 +1,4 @@
 # Pairs of code path and document path, one pair per line.
-# bin/check reads this file when DOC_DRIFT_PAIRS is not set.
+# scripts/check.py reads this file when DOC_DRIFT_PAIRS is not set.
 audiobook.py docs/spec.md
 audiobook.py docs/design/audiobook-pipeline.md

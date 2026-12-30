@@ -11,7 +11,7 @@ The project targets batch audiobook generation. It supports three modes: preset 
 | Path | Purpose |
 | --- | --- |
 | `audiobook.py` | Batch driver for long text: chunking, resume, concat, and spoken forms |
-| `bin/` | Stable commands: `bin/check`, `bin/format`, `bin/lint`, `bin/typecheck`, `bin/test`, `bin/build`, `bin/tdd` |
+| `scripts/` | Stable commands: `scripts/check.py`, `scripts/format.py`, `scripts/lint.py`, `scripts/typecheck.py`, `scripts/test.py`, `scripts/build.py`, `scripts/tdd_gate.py` |
 | `docs/spec.md` | Project goals, requirements, and acceptance criteria |
 | `docs/adr/` | Decision records |
 | `docs/design/` | Design documents |
@@ -51,10 +51,10 @@ The workflow also needs a clear text layer. French diacritics change meaning. Nu
 ### Quick start
 
 ```bash
-cd ~/workspace/tts && uv sync --group dev --extra tts && source .venv/bin/activate
+cd ~/workspace/tts && uv sync --group dev --extra tts && source .venv/scripts/activate
 ```
 
-`--extra tts` installs `mlx-audio`, which runs only on Apple Silicon. `bin/check` runs every gate.
+`--extra tts` installs `mlx-audio`, which runs only on Apple Silicon. `scripts/check.py` runs every gate.
 
 ### Clone a voice with Base
 
@@ -180,13 +180,13 @@ Emails remain the weak spot. The model reads the spelled form, but no ASR here c
 The golden dataset for spoken forms and emails lives in `evals/emails.jsonl`. Text checks run without a model:
 
 ```bash
-bin/eval
+scripts/eval_emails.py
 ```
 
 Audio and ASR checks require the local model and reference wav:
 
 ```bash
-bin/eval --audio --limit 2 --threshold 0.6
+scripts/eval_emails.py --audio --limit 2 --threshold 0.6
 ```
 
 The check writes wav files and an optional JSON report to `out/eval/`. The current audio baseline on emails is low. The dataset tracks this known weak spot.

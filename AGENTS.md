@@ -42,15 +42,15 @@ uv sync --group dev --extra tts
 
 | Command | Purpose |
 | --- | --- |
-| `bin/check` | Run every project gate: format, lint, deadcode, typecheck, test, build, text, documentation drift, repository checks, and config. |
-| `bin/tdd` | Enforce red, green, and refactor phases around one implementation session. |
+| `scripts/check.py` | Run every project gate: format, lint, deadcode, typecheck, test, build, text, documentation drift, repository checks, and config. |
+| `scripts/tdd_gate.py` | Enforce red, green, and refactor phases around one implementation session. |
 | `scripts/check-doc-drift.sh code doc` | Report when code changed after its document. |
 
 Work with an AI assistant:
 
 1. Read the request, the specification, the design, the relevant decision records, and the matching skill in [.agents/README.md](.agents/README.md). Load one skill only. Never read all skill files.
-2. For code changes, run `bin/tdd start` and follow [tdd-gate.md](docs/quality/tdd-gate.md) through red, green, refactor, and review.
-3. Run `bin/check` before review. Give the diff, the specification link, and the evidence to a fresh reviewer. A human merges.
+2. For code changes, run `scripts/tdd_gate.py start` and follow [tdd-gate.md](docs/quality/tdd-gate.md) through red, green, refactor, and review.
+3. Run `scripts/check.py` before review. Give the diff, the specification link, and the evidence to a fresh reviewer. A human merges.
 
 Commit rules:
 

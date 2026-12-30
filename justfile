@@ -1,26 +1,26 @@
 # Single entry points for local checks. Requires `just`.
-# The scripts in bin/ come from a language adapter.
+# The scripts in scripts/ come from a language adapter.
 
 check:
-    bin/check
+    scripts/check.py
 
 format:
-    bin/format
+    scripts/format.py
 
 lint:
-    bin/lint
+    scripts/lint.py
 
 typecheck:
-    bin/typecheck
+    scripts/typecheck.py
 
 test:
-    bin/test
+    scripts/test.py
 
 build:
-    bin/build
+    scripts/build.py
 
 docs-drift code doc:
     scripts/check-doc-drift.sh {{code}} {{doc}}
 
 tdd-status:
-    bin/tdd status
+    scripts/tdd_gate.py status

@@ -22,7 +22,7 @@ Every behaviour change starts with a failing test or a clear reproduction. The c
 
 #### Deterministic gates
 
-`bin/check` and CI decide whether a change passes. Format, lint, typecheck, test, and build run through the same interface for every language. A model's statement that work is complete is not evidence.
+`scripts/check.py` and CI decide whether a change passes. Format, lint, typecheck, test, and build run through the same interface for every language. A model's statement that work is complete is not evidence.
 
 #### Small, reviewed changes
 
@@ -48,7 +48,7 @@ No secret, token, private key, or personal data enters the repository, a prompt,
 2. Write or update the test.
 3. Implement the smallest change.
 4. Refactor.
-5. Run `bin/check` and record the output.
+5. Run `scripts/check.py` and record the output.
 6. Update documents, ADRs, and diagrams.
 7. Open a pull request. Ask for review.
 8. Merge after the checks pass and a human approves.

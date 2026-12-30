@@ -17,9 +17,9 @@ def is_executable(path: Path) -> bool:
 
 
 def run_gate(gate: str) -> int:
-    script = ROOT / "bin" / gate
+    script = ROOT / "scripts" / f"{gate}.py"
     if not is_executable(script):
-        print(f"missing gate: bin/{gate}", file=sys.stderr)
+        print(f"missing gate: scripts/{gate}.py", file=sys.stderr)
         return 127
     print(f"==> {gate}")
     command = [str(script)]
@@ -78,7 +78,7 @@ def main() -> int:
             if code != 0:
                 return code
 
-    config = ROOT / "bin" / "config"
+    config = ROOT / "scripts" / "config.py"
     if is_executable(config):
         print("==> config")
         code = subprocess.run([str(config)], check=False).returncode
@@ -86,7 +86,7 @@ def main() -> int:
             return code
 
     if missing:
-        print("No complete language adapter found. See adapters/README.md.", file=sys.stderr)
+        print("One or more project gates are missing.", file=sys.stderr)
         return 1
     print("All gates passed.")
     return 0

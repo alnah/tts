@@ -33,9 +33,9 @@ repos:
 
   - repo: local
     hooks:
-      - id: bin-check
-        name: bin/check
-        entry: sh -c 'PATH="$PWD/.venv/bin:$PATH" bin/check'
+      - id: scripts-check
+        name: scripts/check.py
+        entry: sh -c 'PATH="$PWD/.venv/bin:$PATH" scripts/check.py'
         language: system
         stages: [pre-push]
         pass_filenames: false

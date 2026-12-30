@@ -4,7 +4,7 @@ Local batch TTS tool. There is no service to deploy. This runbook covers generat
 
 ## Situation
 
-Run the tool on macOS with Apple Silicon. Install dependencies: `uv sync --group dev --extra tts`. Confirm local models exist under `models/`, or pass a Hugging Face id with `--model`. Run `bin/check` before a batch.
+Run the tool on macOS with Apple Silicon. Install dependencies: `uv sync --group dev --extra tts`. Confirm local models exist under `models/`, or pass a Hugging Face id with `--model`. Run `scripts/check.py` before a batch.
 
 ## Problem
 
@@ -51,7 +51,7 @@ No container is needed for local batch runs. Install tools in the virtual enviro
 ### Monitor and cost signals
 
 - Wall compute time and average RTF per run.
-- Peak memory via Activity Monitor or `/usr/bin/time -l`.
+- Peak memory via Activity Monitor or `/usr/scripts/time -l`.
 - Audio seconds per compute second: expect near 2x for 8-bit and near 1.3x for bf16.
 - Runaway chunk warning count.
 

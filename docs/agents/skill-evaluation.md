@@ -18,12 +18,12 @@ Start a fresh session in a temporary copy for each prompt. Do not name the skill
 
 | Skill | Should select | Should skip |
 | --- | --- | --- |
-| `plan-change` | Plan the retry flag change. Write an ADR for the cache layout. Split this spec into vertical slices. | Fix the failing fetch test. Run `bin/check`. Rewrite this README section. |
+| `plan-change` | Plan the retry flag change. Write an ADR for the cache layout. Split this spec into vertical slices. | Fix the failing fetch test. Run `scripts/check.py`. Rewrite this README section. |
 | `implement-change` | Implement the approved retry plan with TDD. Write a failing test for this bug, then fix it. Refactor these functions without changing behavior. | Review this pull request. Draft the commit message. Document the new option. |
 | `verify-change` | Check the edge cases for this change. Debug the flaky integration test and prepare a fresh review. Review this diff against the plan. | Implement the approved plan. Split this diff into commits. Plan the config migration. |
 | `deliver-change` | Measure the PDF extraction bottleneck before and after. Prepare the feature flag and rollback path. Write the incident postmortem. | Implement the approved plan. Review this pull request. Refactor these functions. |
-| `write-docs` | Update the ADR and CHANGELOG for this contract change. Write a design note on the provider boundary. This README no longer matches the code. | Implement the retry flag. Run `bin/check`. Commit the documentation changes. |
-| `review-text` | Review this Markdown page for plain language and typography. `bin/check` failed; find the text finding. Check this generated documentation edit. | Write the design note for the new boundary. Commit the documentation changes. Plan the README restructure. |
+| `write-docs` | Update the ADR and CHANGELOG for this contract change. Write a design note on the provider boundary. This README no longer matches the code. | Implement the retry flag. Run `scripts/check.py`. Commit the documentation changes. |
+| `review-text` | Review this Markdown page for plain language and typography. `scripts/check.py` failed; find the text finding. Check this generated documentation edit. | Write the design note for the new boundary. Commit the documentation changes. Plan the README restructure. |
 
 Pass rule: the expected skill wins for every prompt in its row, and near misses select another skill or `none`.
 
@@ -31,7 +31,7 @@ For a small change, test 3 to 6 targeted prompts. Run the full 36-prompt matrix 
 
 ### Outcome check
 
-Pick one bounded task per skill and one deliverable. For `deliver-change`, use a measurement-only task or one named hotspot. Do not ask for a full script rewrite. Stop a run at 300 seconds. Run it once with the skill and once without it in a fresh session. Do not delete `.agents/skills/<name>/`: `bin/check` requires every skill file. For the run without the procedure, create a fresh temporary copy and a new Git repository with one commit. Replace each skill body with a neutral stub that keeps the name, description, and headings. Start Pi with `--no-skills`. Verify that `bin/check` passes and no procedure loads. Record:
+Pick one bounded task per skill and one deliverable. For `deliver-change`, use a measurement-only task or one named hotspot. Do not ask for a full script rewrite. Stop a run at 300 seconds. Run it once with the skill and once without it in a fresh session. Do not delete `.agents/skills/<name>/`: `scripts/check.py` requires every skill file. For the run without the procedure, create a fresh temporary copy and a new Git repository with one commit. Replace each skill body with a neutral stub that keeps the name, description, and headings. Start Pi with `--no-skills`. Verify that `scripts/check.py` passes and no procedure loads. Record:
 
 - selected skill and loaded files
 - required commands or paths the agent executed

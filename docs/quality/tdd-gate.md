@@ -1,6 +1,6 @@
 # TDD phase gate
 
-`bin/tdd` enforces the red, green, and refactor phases around one implementation session. The model can make mistakes. The gate checks the files, hashes, and command results.
+`scripts/tdd_gate.py` enforces the red, green, and refactor phases around one implementation session. The model can make mistakes. The gate checks the files, hashes, and command results.
 
 ## Situation
 
@@ -15,13 +15,13 @@ An agent can edit tests during green, call a compile error a red test, or approv
 ### Setup
 
 ```sh
-bin/tdd start --feature <id> --tests '<glob>' --test-cmd '<focused test command>' --check-cmd 'bin/check'
+scripts/tdd_gate.py start --feature <id> --tests '<glob>' --test-cmd '<focused test command>' --check-cmd 'scripts/check.py'
 ```
 
 Example:
 
 ```sh
-bin/tdd start --feature order-total --tests 'tests/**' --test-cmd 'pytest tests/test_total.py' --check-cmd 'bin/check'
+scripts/tdd_gate.py start --feature order-total --tests 'tests/**' --test-cmd 'pytest tests/test_total.py' --check-cmd 'scripts/check.py'
 ```
 
 Use `--tests` more than once for several patterns. Use `--red-failure-regex` when the test runner needs a specific failure marker, so a compile error does not count as red. `--max-attempts` defaults to 3.
@@ -30,12 +30,12 @@ Use `--tests` more than once for several patterns. Use `--red-failure-regex` whe
 
 | Phase | Command | Allowed changes | Gate |
 | --- | --- | --- | --- |
-| Red | `bin/tdd red` | Test files only | At least one test changed; focused test exits non-zero; no production file changed |
-| Green | `bin/tdd green` | Production files only | Test hashes match the red snapshot; focused test passes; `bin/check` passes; attempts bounded |
-| Refactor | `bin/tdd refactor` | Production files only | Test hashes match; `bin/check` passes; no new behaviour |
-| Review | `bin/tdd review` | Read only | Writes `.tdd/evidence/review.md` and `review.diff` for a fresh session |
+| Red | `scripts/tdd_gate.py red` | Test files only | At least one test changed; focused test exits non-zero; no production file changed |
+| Green | `scripts/tdd_gate.py green` | Production files only | Test hashes match the red snapshot; focused test passes; `scripts/check.py` passes; attempts bounded |
+| Refactor | `scripts/tdd_gate.py refactor` | Production files only | Test hashes match; `scripts/check.py` passes; no new behaviour |
+| Review | `scripts/tdd_gate.py review` | Read only | Writes `.tdd/evidence/review.md` and `review.diff` for a fresh session |
 
-`bin/tdd status` prints the phase, base commit, attempts, and changed files.
+`scripts/tdd_gate.py status` prints the phase, base commit, attempts, and changed files.
 
 ### Red test quality
 
@@ -45,7 +45,7 @@ For business rules, security, and bug fixes, a human or a fresh test-only sessio
 
 ### Isolation
 
-`bin/tdd` checks `git diff --name-only` and test file hashes. It does not prevent an agent from editing a file and reverting it. Add these layers:
+`scripts/tdd_gate.py` checks `git diff --name-only` and test file hashes. It does not prevent an agent from editing a file and reverting it. Add these layers:
 
 - Deny or read-only rules for test paths during green and refactor in the agent permissions.
 - Sandbox or container with test files mounted read-only for untrusted agents.

@@ -27,12 +27,12 @@ Tools: Markdown in Git, Mermaid diagrams, and an AI assistant in review mode.
 
 Make the repeatable checks automatic before the first feature.
 
-1. Install the project stack tools and keep the gate scripts in `bin/`.
-2. Run `bin/check`. Keep it green from the first commit.
+1. Install the project stack tools and keep the gate scripts in `scripts/`.
+2. Run `scripts/check.py`. Keep it green from the first commit.
 3. Set the formatter, linter, and strict type checks in the adapter.
 4. Write [AGENTS.md](../AGENTS.md) with only what the tools cannot infer: architecture conventions, library choices, test and build commands, and explicit bans.
 5. Keep a blocking CI workflow and protect `main` when the plan allows it. See [repository-setup.md](operations/repository-setup.md).
-6. Use `justfile` or the `bin/` commands as the single entry point.
+6. Use `justfile` or the `scripts/` commands as the single entry point.
 7. Keep secrets in environment variables. Commit `.env.example`, never `.env`.
 8. Use Docker or Compose for local dependencies and integration tests. See [runbook.md](operations/runbook.md).
 
@@ -57,7 +57,7 @@ Plan before you code.
 4. Use guard clauses, exhaustive pattern matching, direct loops, and dispatch tables instead of deep nesting.
 5. Treat errors as explicit values. Separate expected errors from bugs. Fail fast on bugs.
 6. Explain the reason in comments. Remove redundant generated comments.
-7. Follow [coding.md](quality/coding.md), [tdd-gate.md](quality/tdd-gate.md), and the `implement-change` skill. Use `bin/tdd` to lock red, green, and refactor in one session. Use `plan-change` earlier for framing, decisions, and the task plan.
+7. Follow [coding.md](quality/coding.md), [tdd-gate.md](quality/tdd-gate.md), and the `implement-change` skill. Use `scripts/tdd_gate.py` to lock red, green, and refactor in one session. Use `plan-change` earlier for framing, decisions, and the task plan.
 
 Tools: language server, `rg`, `fd`, `jq`, and `ast-grep`.
 

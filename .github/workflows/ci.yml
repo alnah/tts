@@ -26,4 +26,4 @@ jobs:
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Run project gates
-        run: bin/check
+        run: scripts/check.py

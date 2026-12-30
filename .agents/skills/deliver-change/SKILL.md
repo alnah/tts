@@ -15,7 +15,7 @@ Use this skill when a bottleneck needs a measured fix, a release needs a flag, r
 2. Use commands and scripts already in the repository. Write temporary scripts and fixtures only under `.tdd/eval/` in the repository, never under `/tmp` or outside the repository. Always pass the repository path as the first argument to a benchmark script. Do not install tools, add a runtime, or rewrite a script in another language without an ADR and human approval.
 3. Measure the unchanged script once before editing. Record the number, command, hardware, and dataset. Stop after this step for a measurement-only task.
 4. For an optimization task, edit the repository file in place. Fix the bottleneck at the right level: algorithm, query, index, batching, streaming, caching, or network call. Do not prototype a candidate in a separate location.
-5. For an optimization task, re-measure the edited repository file and keep the before and after numbers in the pull request. Run `bin/check`.
+5. For an optimization task, re-measure the edited repository file and keep the before and after numbers in the pull request. Run `scripts/check.py`.
 6. Prepare the feature flag when the change needs a gradual release. A human deploys.
 7. Confirm the rollback path before a human deploys.
 8. Watch latency, traffic, errors, saturation, deployment frequency, and cost per request.
@@ -26,7 +26,7 @@ Stop after three failed attempts, 8 investigative commands, the command limit, o
 ## Checks
 
 - [ ] Scope stays on measurement, release, or postmortem.
-- [ ] `bin/check` passes when code changes.
+- [ ] `scripts/check.py` passes when code changes.
 - [ ] Before and after measurements recorded.
 - [ ] Benchmark scripts stay inside the workspace.
 - [ ] Command and time budget respected.

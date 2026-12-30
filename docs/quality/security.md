@@ -36,10 +36,10 @@ Secrets leak through commits, logs, prompts, and history. New dependencies add m
 
 ### Static and runtime checks
 
-- Run static analysis with blocking rules in `bin/lint`.
-- Run tests in `bin/test`.
+- Run static analysis with blocking rules in `scripts/lint.py`.
+- Run tests in `scripts/test.py`.
 - Use sanitizers or fuzzing when memory safety or untrusted input is at risk.
-- Scan for known vulnerable dependencies in `bin/check` or CI.
+- Scan for known vulnerable dependencies in `scripts/check.py` or CI.
 
 ### Reporting
 
