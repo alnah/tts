@@ -2,7 +2,13 @@
 
 A design document explains a design before the team writes the code. It records the problem, the constraints, the options, and the trade-offs. Keep the reasoning in the design document and the choice in the ADR.
 
-## When to write one
+## Situation
+
+Use a design document when the design needs review before implementation. Start from [_template.md](_template.md). Related decisions belong in [../adr/README.md](../adr/README.md).
+
+## Problem
+
+Skipping design review hides trade-offs until code exists. Very long documents also slow review and lose the main point.
 
 Write a design document when:
 
@@ -13,14 +19,16 @@ Write a design document when:
 
 Do not write one when the change is small and the choice is obvious.
 
-## Length
+## Response
+
+### Length
 
 - 1 to 3 pages for a small change.
 - 10 to 20 pages for a large system.
 
 Keep the document short enough for a busy reviewer. Split a larger problem into smaller documents.
 
-## Rules
+### Rules
 
 1. Write the document before you start the implementation.
 2. State the context, the goals, and the non-goals.
@@ -31,10 +39,12 @@ Keep the document short enough for a busy reviewer. Split a larger problem into 
 7. Update the document when implementation teaches you something new.
 8. Remove the document when it no longer describes the system.
 
-## Template
+### Template
 
 Use [_template.md](_template.md).
 
-## Review
+## Evaluation
+
+### Review
 
 A design review happens before the code review. The reviewer checks the problem, the constraints, the alternatives, and the risks. Use the document comments for the debate. Keep the code review for the code.
