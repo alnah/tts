@@ -4,9 +4,9 @@ This folder holds project records. Each document has one owner and one purpose. 
 
 ## What these documents cover
 
-Project goals live in [spec.md](spec.md). Design trade-offs live in `design/`. Expensive decisions live in `adr/`. Architecture views live in `architecture/`. Quality rules and operations guides cover the rest of the workflow.
+Project goals live in [spec.md](spec.md). Design trade-offs live in `design/`. Expensive decisions live in `adr/`. Architecture views live in `architecture/`. Quality rules and operations guides cover verification and batch runs.
 
-Feature specifications live in [../specs/README.md](../specs/README.md). The project constitution lives in [../.specify/memory/constitution.md](../.specify/memory/constitution.md).
+Feature specifications live in [../specs/README.md](../specs/README.md). Agent skills live in [../.agents/README.md](../.agents/README.md).
 
 ## Problem
 
@@ -14,13 +14,12 @@ Documents become stale when code changes without a matching update. Readers also
 
 ## Reading order and rules
 
-1. [Start a project](start.md): the six-phase flow from problem to production.
-2. [Design documents](design/README.md) and [design rules](design/principles.md): trade-offs, types, and boundaries.
-3. [Decision records](adr/README.md): choices that are expensive to reverse.
-4. [Architecture diagrams](architecture/README.md): system structure and behaviour views.
-5. Quality rules: [coding](quality/coding.md), [TDD gate](quality/tdd-gate.md), [testing](quality/testing.md), [review](quality/review.md), [security](quality/security.md), and [improvement](quality/improvement.md).
-6. [Runbook](operations/runbook.md) and [postmortem](operations/postmortem.md): operations.
-7. [AI workflow](agents/ai-workflow.md): rules for AI-assisted work.
+1. [Design documents](design/README.md) and [design rules](design/principles.md): trade-offs, types, and boundaries.
+2. [Decision records](adr/README.md): choices that are expensive to reverse.
+3. [Architecture diagrams](architecture/README.md): system structure and behaviour views.
+4. Quality rules: [coding](quality/coding.md), [TDD gate](quality/tdd-gate.md), [testing](quality/testing.md), [review](quality/review.md), [security](quality/security.md), and [improvement](quality/improvement.md).
+5. [Runbook](operations/runbook.md) and [postmortem](operations/postmortem.md): operations.
+6. [AI workflow](agents/ai-workflow.md): rules for AI-assisted work.
 
 Rules:
 
@@ -36,7 +35,6 @@ Use this table to find a document and its owner.
 
 | Document | Purpose | Owner |
 | --- | --- | --- |
-| [start.md](start.md) | Six-phase guide from framing to production | @alnah |
 | [spec.md](spec.md) | Project brief, goals, requirements, acceptance criteria | @alnah |
 | [design/README.md](design/README.md) | When and how to write a design document | @alnah |
 | [design/principles.md](design/principles.md) | Types, boundaries, pure functions, dependency injection | @alnah |
