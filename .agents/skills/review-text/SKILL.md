@@ -7,9 +7,7 @@ description: Review repository text for plain language, typography, and banned p
 
 ## When to use
 
-- Before opening a documentation pull request.
-- After a large generated or edited Markdown change.
-- When `scripts/check-text.sh` reports a finding.
+Use this skill before you open a documentation pull request, after a large generated or edited Markdown change, or when `scripts/check-text.sh` reports a finding.
 
 ## Steps
 
