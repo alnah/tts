@@ -1,20 +1,8 @@
 # Mermaid diagram templates
 
-Copy a template and keep only the elements that answer your question. Delete the rest.
+## Batch pipeline flowchart
 
-## Situation
-
-Use a template when a diagram needs to answer one question. Existing views live in [pipeline.md](pipeline.md). For rules and diagram lifetimes, see [README.md](README.md).
-
-## Problem
-
-A copied template can keep irrelevant elements and hide the answer. Start from the question, then remove every element that does not support it.
-
-## Response
-
-### Pipeline flowchart
-
-Question: which steps turn an input file into an output wav file?
+Use this pattern for the path from input text to output wav. The maintained view lives in [pipeline.md](pipeline.md).
 
 ```mermaid
 flowchart LR
@@ -27,16 +15,16 @@ flowchart LR
   concat --> output["output wav"]
 ```
 
-### Call sequence
+## Chunk synthesis sequence
 
-Question: which calls happen, in which order?
+Use this pattern when call order matters. The cache check happens before the model call.
 
 ```mermaid
 sequenceDiagram
   participant CLI
   participant Cache
   participant Model
-  CLI->>Cache: read chunk
+  CLI->>Cache: read chunk wav
   alt cached
     Cache-->>CLI: chunk audio
   else missing
@@ -45,8 +33,6 @@ sequenceDiagram
   end
 ```
 
-## Evaluation
+## Update rule
 
-### Update rule
-
-Change the diagram in the same pull request as the code. If the diagram no longer answers a question, delete it. Keep one question per diagram and link the diagram from its design document, ADR, or specification.
+Change the diagram in the same pull request as the code. If the diagram no longer matches the code, delete or rewrite it. Link it from its design document, ADR, or specification.
