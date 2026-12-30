@@ -13,7 +13,7 @@ Do not use this skill for a new decision record, obvious code, commented-out cod
 
 ## Steps
 
-1. Read [docs/README.md](../../../docs/README.md) and the existing convention in the repository: folder, file names, headings, and template. Follow it before the defaults in this file. For a documentation-only task, do not edit production code, load another skill, or list and read other skill files. Run `scripts/check-text.sh` for text checks.
+1. Read [docs/README.md](../../../docs/README.md) and the existing convention in the repository: folder, file names, headings, and template. Follow it before the defaults in this file. For a documentation-only task, do not edit source code, load another skill, or list and read other skill files. Run `scripts/check-text.sh` for text checks.
 2. Decide the record type:
    - New decision record: start the planning phase and follow [docs/adr/README.md](../../../docs/adr/README.md).
    - Existing decision record update: edit the ADR in `docs/adr/`.

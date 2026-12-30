@@ -26,7 +26,7 @@ Use short Markdown architecture decision records in `docs/adr/`. Each record fol
 
 - Every expensive-to-reverse decision needs a short record.
 - A reviewer can read the context with the pull request.
-- The team must keep the records small and current.
+- Keep the records small and current.
 - A record that no longer applies is marked as superseded.
 
 ### Links

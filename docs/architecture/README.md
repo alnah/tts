@@ -8,7 +8,7 @@ Use this folder for architecture views that support the code, a design document,
 
 ## Problem
 
-Large diagrams hide the answer. Stale diagrams mislead readers. Diagrams can also leak secrets or personal data when they copy production names. The rules below keep each view useful and safe.
+Large diagrams hide the answer. Stale diagrams mislead readers. Diagrams can also leak secrets or personal data when they copy private names. The rules below keep each view useful and safe.
 
 ## Response
 
@@ -24,7 +24,7 @@ Large diagrams hide the answer. Stale diagrams mislead readers. Diagrams can als
 8. Remove a diagram that no longer answers a question.
 9. Name a diagram file in lowercase kebab-case. Link it from the design document, ADR, or specification it supports.
 10. Add `accTitle` and `accDescr` when the Mermaid diagram type supports them.
-11. Use only syntax that the team renderer supports. Check the pinned Mermaid version before you use beta or `develop` features.
+11. Use only Mermaid syntax supported by GitHub and the local renderer.
 12. Do not put secrets, personal data, real customer names, internal hostnames, or credentials in a diagram. Use generic names.
 13. Generate a diagram from code when the source exists. Never edit generated output by hand.
 14. Keep the diagram small. Split it when a reader cannot explain it in one minute.

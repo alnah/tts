@@ -148,7 +148,7 @@ def cmd_red(args, base):
     tests_changed = [p for p in changed if is_test(p, state["tests"])]
     prod_changed = [p for p in changed if not is_test(p, state["tests"])]
     if prod_changed:
-        fail("production files changed during red: " + ", ".join(prod_changed))
+        fail("source files changed during red: " + ", ".join(prod_changed))
     if not tests_changed:
         fail("no test file changed during red")
     result = run_cmd(base, state["test_cmd"])
@@ -177,7 +177,7 @@ def cmd_green(args, base):
     changed = changed_files(base, state["base"])
     prod_changed = [p for p in changed if not is_test(p, state["tests"])]
     if not prod_changed:
-        fail("no production file changed during green")
+        fail("no source file changed during green")
     result = run_cmd(base, state["test_cmd"])
     log = write_log(base, "green.log", result)
     if result.returncode != 0:

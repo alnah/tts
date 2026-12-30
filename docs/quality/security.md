@@ -30,7 +30,6 @@ Secrets leak through commits, logs, prompts, and history. New dependencies add m
 ### AI-generated code
 
 - Treat generated code as untrusted input. Read it, test it, and check edge cases.
-- Veracode's [2025 GenAI code security report](https://www.veracode.com/resources/analyst-reports/2025-genai-code-security-report/) found security flaws in 45% of the AI-generated code samples it tested. Use a security scan and a review.
 - Do not let an agent read local tokens, publish model output without review, or approve its own change.
 - Give the agent the smallest permission set it needs.
 

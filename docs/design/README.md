@@ -1,6 +1,6 @@
 # Design documents
 
-A design document explains a design before the team writes the code. It records the problem, the constraints, the options, and the trade-offs. Keep the reasoning in the design document and the choice in the ADR.
+A design document explains a design before implementation. It records the problem, the constraints, the options, and the trade-offs. Keep the reasoning in the design document and the choice in the ADR.
 
 ## Situation
 
@@ -14,8 +14,8 @@ Write a design document when:
 
 - The solution is not obvious.
 - Two or more options are reasonable.
-- The change affects a public API, a data model, or a cross-team interface.
-- The team needs a review before the work starts.
+- The change affects a public API, a data model, or a shared interface.
+- The change needs review before the work starts.
 
 Do not write one when the change is small and the choice is obvious.
 

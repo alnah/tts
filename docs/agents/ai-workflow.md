@@ -51,6 +51,6 @@ Assistants can hide scope changes, add dependencies, or weaken checks when a pro
 
 A command and its output are evidence. A statement that checks pass is not evidence. Use the repository gates and the pull request diff to judge a change.
 
-### Spec Kit
+### Feature specifications
 
-Feature specifications use the flow in [specs/README.md](../../specs/README.md). Feature artifacts live under `specs/<feature-id>/`. Agent-specific command files stay local.
+Feature specifications use the flow in [specs/README.md](../../specs/README.md). Feature artifacts live under `specs/<feature-id>/`.

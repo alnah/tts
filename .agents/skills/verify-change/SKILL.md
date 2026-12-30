@@ -1,6 +1,6 @@
 ---
 name: verify-change
-description: Verify a TTS change and prepare a fresh review. Use when checking edge cases, coverage, or race behavior, debugging a failure, adding an evaluation for non-deterministic audio output, or reviewing a diff against the plan. Do not use for implementing a fix or writing production code.
+description: Verify a TTS change and prepare a fresh review. Use when checking edge cases, coverage, or race behavior, debugging a failure, adding an evaluation for non-deterministic audio output, or reviewing a diff against the plan. Do not use for implementing a fix or writing source code.
 ---
 
 # Verify change

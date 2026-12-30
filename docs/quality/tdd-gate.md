@@ -30,9 +30,9 @@ Use `--tests` more than once for several patterns. Use `--red-failure-regex` whe
 
 | Phase | Command | Allowed changes | Gate |
 | --- | --- | --- | --- |
-| Red | `scripts/tdd_gate.py red` | Test files only | At least one test changed; focused test exits non-zero; no production file changed |
-| Green | `scripts/tdd_gate.py green` | Production files only | Test hashes match the red snapshot; focused test passes; `scripts/check.py` passes; attempts bounded |
-| Refactor | `scripts/tdd_gate.py refactor` | Production files only | Test hashes match; `scripts/check.py` passes; no new behaviour |
+| Red | `scripts/tdd_gate.py red` | Test files only | At least one test changed; focused test exits non-zero; no source file changed |
+| Green | `scripts/tdd_gate.py green` | Source files only | Test hashes match the red snapshot; focused test passes; `scripts/check.py` passes; attempts bounded |
+| Refactor | `scripts/tdd_gate.py refactor` | Source files only | Test hashes match; `scripts/check.py` passes; no new behaviour |
 | Review | `scripts/tdd_gate.py review` | Read only | Writes `.tdd/evidence/review.md` and `review.diff` for a fresh session |
 
 `scripts/tdd_gate.py status` prints the phase, base commit, attempts, and changed files.

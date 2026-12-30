@@ -64,7 +64,7 @@ Normalise input, optionally expand spoken forms, and split text into sentence-al
 - `concat_chunks(chunks, sample_rate, pause_seconds, paragraph_pause_seconds)` concatenates chunk audio with pauses.
 - Cache files: `<output>.parts/NNNN.wav`, indexed from 1.
 
-### Fake inputs and fake adapters
+### Fixtures and fakes
 
 Tests call pure functions with fixed strings. Synthesis tests use a fake generator that returns a fixed float array. They cover generation, cache hit, overwrite, empty audio, pauses, and concatenation without loading a model.
 

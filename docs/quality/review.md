@@ -53,6 +53,5 @@ A fresh agent finds some issues. It also finds problems that do not matter. Keep
 
 ### Limits
 
-- No survey or controlled study in the sources consulted measures the quality of AI review. Use it as an extra check, not as the only review.
 - A human remains responsible for the merge decision.
 - A review is not a design debate. If the change requires a new design decision, stop and write a design document or an ADR.

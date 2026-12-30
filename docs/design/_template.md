@@ -46,9 +46,9 @@
 
 [Describe ports, inputs, outputs, types, errors, invariants, and storage changes. Link to contracts.]
 
-### Fake inputs and fake adapters
+### Fixtures and fakes
 
-[Describe fixture inputs, in-memory fakes, and stub responses that let tests run before real adapters exist.]
+[Describe fixture inputs, in-memory fakes, and stub responses that let tests run without a model or external service.]
 
 ## Evaluation
 

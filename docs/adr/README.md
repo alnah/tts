@@ -8,14 +8,14 @@ Use this folder for decisions that must survive beyond one discussion. Start wit
 
 ## Problem
 
-Teams forget why they rejected an option. They also reopen settled choices without new facts. A record needs a narrow trigger, or the folder fills with trivial notes.
+Readers forget why they rejected an option. They also reopen settled choices without new facts. A record needs a narrow trigger, or the folder fills with trivial notes.
 
 Write an ADR when a decision is expensive to reverse. Examples:
 
 - A framework, library, or major dependency.
 - A data model or database schema.
 - An authentication or authorization approach.
-- An API style or a cross-team interface.
+- An API style or a shared interface.
 - A build tool, hosting platform, or infrastructure.
 - A rule that applies to every future change.
 

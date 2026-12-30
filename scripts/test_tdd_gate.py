@@ -41,14 +41,14 @@ def test_happy_path():
         assert r.returncode == 0, r.stderr
         assert os.path.exists(os.path.join(tmp, ".tdd/evidence/review.md"))
 
-def test_red_rejects_production_change():
+def test_red_rejects_source_change():
     with tempfile.TemporaryDirectory() as tmp:
         setup(tmp)
         assert start(tmp).returncode == 0
         open(os.path.join(tmp, "app.txt"), "w").write("two\n")
         r = run(["sh", GATE, "red"], tmp)
         assert r.returncode != 0
-        assert "production files changed during red" in r.stderr
+        assert "source files changed during red" in r.stderr
 
 def test_green_rejects_test_change():
     with tempfile.TemporaryDirectory() as tmp:
@@ -64,6 +64,6 @@ def test_green_rejects_test_change():
 
 if __name__ == "__main__":
     test_happy_path()
-    test_red_rejects_production_change()
+    test_red_rejects_source_change()
     test_green_rejects_test_change()
     print("TDD gate tests passed.")
