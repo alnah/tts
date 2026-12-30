@@ -6,11 +6,13 @@
 | Date | [YYYY-MM-DD] |
 | Specification | [./spec.md] |
 
-## Summary
+## Situation
+
+### Summary
 
 [State the primary requirement and the chosen technical approach.]
 
-## Technical context
+### Technical context
 
 - **Language and version**: [Name and version]
 - **Dependencies**: [Name and version]
@@ -21,7 +23,9 @@
 - **Constraints**: [Limit or rule]
 - **Scale and scope**: [Size of the change]
 
-## Constitution check
+## Problem
+
+### Constitution check
 
 Confirm that the plan follows the project constitution. State any exception and why the simpler option fails.
 
@@ -32,7 +36,17 @@ Confirm that the plan follows the project constitution. State any exception and 
 - Decisions and documents stay current: [Pass or exception]
 - Secrets and safety: [Pass or exception]
 
-## Project structure
+### Complexity tracking
+
+List any added complexity and the simpler option that was rejected.
+
+| Complexity | Why it is needed | Simpler option rejected |
+| --- | --- | --- |
+| [Item] | [Reason] | [Option] |
+
+## Response
+
+### Project structure
 
 Describe the files and folders that change.
 
@@ -40,18 +54,15 @@ Describe the files and folders that change.
 [path]  [purpose]
 ```
 
-## Phases
+### Phases
 
 1. Research: [Questions and sources.]
 2. Design: [Interfaces, data model, and contracts.]
 3. Tasks: [Link to tasks.md.]
 4. Implementation: [Order of work.]
-5. Convergence: [Checks and remaining gaps.]
 
-## Complexity tracking
+## Evaluation
 
-List any added complexity and the simpler option that was rejected.
+### Convergence
 
-| Complexity | Why it is needed | Simpler option rejected |
-| --- | --- | --- |
-| [Item] | [Reason] | [Option] |
+[Checks, evidence, and remaining gaps. Record follow-up work when a gap stays open.]
