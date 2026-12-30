@@ -2,7 +2,9 @@
 
 Read this file before your first edit.
 
-## Start here
+## Project context
+
+This repository contains a local French text to speech tool for Apple Silicon. Read the user request, the feature specification, the ADRs, and the tests as the source of truth. Do not rely on comments alone.
 
 Read these files in order:
 
@@ -13,25 +15,9 @@ Read these files in order:
 5. [docs/adr/README.md](docs/adr/README.md): how this repository records decisions.
 6. [docs/architecture/README.md](docs/architecture/README.md): diagram rules.
 
-Use the user's request, the feature specification, the ADRs, and the tests as the source of truth. Do not rely on comments alone.
+## Problem
 
-## Commands
-
-| Command | Purpose |
-| --- | --- |
-| `bin/check` | Run every project gate: format, lint, deadcode, typecheck, test, build, text, documentation drift, repository checks, and config. |
-| `bin/tdd` | Enforce red, green, and refactor phases around one implementation session. |
-| `scripts/check-doc-drift.sh code doc` | Report when code changed after its document. |
-
-Environment setup:
-
-```sh
-uv sync --group dev --extra tts
-```
-
-`--extra tts` installs `mlx-audio`, which is available only on Apple Silicon. The pure text logic and tests run without it.
-
-## Project rules
+Several constraints can break a run or a review.
 
 1. Keep the pure text helpers in `audiobook.py` free of MLX imports. MLX loads lazily inside `main()` and `load_reference()`.
 2. Never pass `--temperature 0`: the model loops and emits minutes of audio.
@@ -44,14 +30,38 @@ uv sync --group dev --extra tts
 9. Update documents, ADRs, and diagrams in the same change that makes them true.
 10. A human merges and pushes. Do not push unless a human asks.
 
-## Commits
+## Commands and workflow
+
+Environment setup:
+
+```sh
+uv sync --group dev --extra tts
+```
+
+`--extra tts` installs `mlx-audio`, which is available only on Apple Silicon. The pure text logic and tests run without it.
+
+| Command | Purpose |
+| --- | --- |
+| `bin/check` | Run every project gate: format, lint, deadcode, typecheck, test, build, text, documentation drift, repository checks, and config. |
+| `bin/tdd` | Enforce red, green, and refactor phases around one implementation session. |
+| `scripts/check-doc-drift.sh code doc` | Report when code changed after its document. |
+
+Work with an AI assistant:
+
+1. Read the request, the specification, the design, the relevant decision records, and the matching skill in [.agents/README.md](.agents/README.md). Load one skill only. Never read all skill files.
+2. For code changes, run `bin/tdd start` and follow [tdd-gate.md](docs/quality/tdd-gate.md) through red, green, refactor, and review.
+3. Run `bin/check` before review. Give the diff, the specification link, and the evidence to a fresh reviewer. A human merges.
+
+Commit rules:
 
 - Stage explicit paths and inspect `git diff --cached` before you commit.
 - Keep one intention per commit. Keep a refactor commit separate from a behaviour change.
 - Use `type: imperative summary`, with `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build`, or `ci`.
 - Do not commit secrets, `.env`, `.tdd/` evidence, build artifacts, or unrelated edits.
 
-## When to write a document
+## Evaluation
+
+### When to write a document
 
 | Situation | Document |
 | --- | --- |
@@ -61,13 +71,7 @@ uv sync --group dev --extra tts
 | An architecture view needs an update | Diagram in `docs/architecture/` |
 | A process changes | Update the relevant guide in `docs/` |
 
-## Workflow with an AI assistant
-
-1. Read the request, the specification, the design, the relevant decision records, and the matching skill in [.agents/README.md](.agents/README.md). Load one skill only. Never read all skill files.
-2. For code changes, run `bin/tdd start` and follow [tdd-gate.md](docs/quality/tdd-gate.md) through red, green, refactor, and review.
-3. Run `bin/check` before review. Give the diff, the specification link, and the evidence to a fresh reviewer. A human merges.
-
-## Where the details live
+### Where the details live
 
 - Documentation map: [docs/README.md](docs/README.md)
 - Design documents: [docs/design/README.md](docs/design/README.md)
@@ -83,7 +87,7 @@ uv sync --group dev --extra tts
 - AI workflow: [docs/agents/ai-workflow.md](docs/agents/ai-workflow.md)
 - Feature specifications: [specs/README.md](specs/README.md)
 
-## What is not visible in the code
+### Facts not visible in the code
 
 - `ref/marius_ref.wav` comes from a user-provided `reference.mp3`. Rights and consent are required before sharing or publishing it.
 - Nobody has A/B-verified 8-bit and bf16 outputs by ear. ASR is clean on both.
