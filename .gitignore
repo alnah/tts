@@ -43,8 +43,3 @@ ref/*.wav
 .windsurf/
 .gemini/
 
-# Spec Kit integration outputs generated per agent
-.github/prompts/
-.github/skills/
-.specify/bugs/
-.specify/assessments/
