@@ -31,7 +31,8 @@ def markdown_files(target: Path) -> list[Path]:
         check=False,
     )
     if result.returncode == 0:
-        return [target / line for line in result.stdout.splitlines() if line]
+        git_files = [target / line for line in result.stdout.splitlines() if line]
+        return [path for path in git_files if path.is_file()]
     files: list[Path] = []
     for root, dirs, names in os.walk(target):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
