@@ -2,7 +2,17 @@
 
 This folder holds project records. Each document has one owner and one purpose. Update a document in the same change that makes its subject change.
 
-## Reading order
+## What these documents cover
+
+Project goals live in [spec.md](spec.md). Design trade-offs live in `design/`. Expensive decisions live in `adr/`. Architecture views live in `architecture/`. Quality rules and operations guides cover the rest of the workflow.
+
+Feature specifications live in [../specs/README.md](../specs/README.md). The project constitution lives in [../.specify/memory/constitution.md](../.specify/memory/constitution.md).
+
+## Problem
+
+Documents become stale when code changes without a matching update. Readers also need a clear reading order when the folder grows. Broken links and orphaned records slow every review.
+
+## Reading order and rules
 
 1. [Start a project](start.md): the six-phase flow from problem to production.
 2. [Design documents](design/README.md) and [design rules](design/principles.md): trade-offs, types, and boundaries.
@@ -12,9 +22,7 @@ This folder holds project records. Each document has one owner and one purpose. 
 6. [Runbook](operations/runbook.md) and [postmortem](operations/postmortem.md): operations.
 7. [AI workflow](agents/ai-workflow.md): rules for AI-assisted work.
 
-Feature specifications live in [../specs/README.md](../specs/README.md). The project constitution lives in [../.specify/memory/constitution.md](../.specify/memory/constitution.md).
-
-## Rules
+Rules:
 
 - Use the existing folder convention before you add a new one.
 - Update a document when its subject changes.
@@ -22,7 +30,9 @@ Feature specifications live in [../specs/README.md](../specs/README.md). The pro
 - Use short headings and direct sentences.
 - Run `scripts/check-doc-drift.sh <code_path> <doc_path>` when you change code that a document describes. The script reports `stale`, `current`, or `can't tell`. It does not prove that the document is correct.
 
-## Documents
+## Evaluation
+
+Use this table to find a document and its owner.
 
 | Document | Purpose | Owner |
 | --- | --- | --- |
