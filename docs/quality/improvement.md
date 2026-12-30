@@ -2,17 +2,11 @@
 
 Improve the code in small steps. Keep a refactor separate from a feature change.
 
-## Situation
-
 Use this guide when code works but needs cleanup, or when a measured bottleneck limits batch generation. Every change keeps the test suite green.
-
-## Problem
 
 Refactors can silently change behaviour. Optimizations can add complexity without improving the real bottleneck. Large outputs and long runs can also hide regressions in speed or memory.
 
-## Response
-
-### Refactoring
+## Refactoring
 
 - Separate a refactoring commit from a behaviour change.
 - Keep the tests green after each step.
@@ -20,7 +14,7 @@ Refactors can silently change behaviour. Optimizations can add complexity withou
 - Inspect the diff when an assistant refactors code. Check that no edge case disappeared.
 - Prefer a safe automated transformation when one exists: a language server rename, a codemod, or an AST tool.
 
-### Performance
+## Performance
 
 Measure before you change the code.
 
@@ -40,16 +34,14 @@ Common bottlenecks in this project:
 
 Use batching, caching, and sentence-aligned chunks before micro-optimization. Keep cache keys and cache expiry easy to explain.
 
-### Tools
+## Tools
 
 - `scripts/check.py` and `scripts/test.py`.
 - `scripts/eval_emails.py` for spoken-form checks.
 - `/usr/bin/time -l` and Activity Monitor for peak memory on macOS.
 - Small benchmark scripts under `.tdd/eval/` only.
 
-## Evaluation
-
-### Release checks
+## Release checks
 
 - Update `CHANGELOG.md` before a tag.
 - Run `scripts/check.py` on the tagged commit.
