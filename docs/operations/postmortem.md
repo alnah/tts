@@ -10,14 +10,14 @@
 
 ## Situation
 
-[Describe what happened in two or three sentences.]
+[Describe what happened in two or three sentences. Example: a batch run looped on one chunk and produced an unreadable wav.]
 
 ### Impact
 
-- Users affected:
-- Services affected:
-- Data affected:
-- Cost or business impact:
+- Output file or chunk cache affected:
+- Runs or scripts affected:
+- Text or reference audio affected:
+- Cost or time lost:
 
 ## Problem
 
@@ -29,13 +29,13 @@
 
 ### Contributing causes
 
-[Describe the conditions that allowed the incident. Focus on systems, information, and procedures. Do not blame a person.]
+[Describe the conditions that allowed the incident: chunk text, model precision, cache state, flags, or environment. Focus on systems, information, and procedures. Do not blame a person.]
 
 ## Response
 
 ### Detection and response
 
-- How did the team detect the incident?
+- How did the operator detect the incident?
 - What slowed the response?
 - What helped?
 
@@ -43,13 +43,13 @@
 
 | Action | Owner | Due date | Status |
 | --- | --- | --- | --- |
-| [Preventive action.] | [Name] | [Date] | [Open] |
+| [Preventive action, test, or documentation fix.] | [Name] | [Date] | [Open] |
 
 ## Evaluation
 
 ### Links
 
-- Incident ticket:
+- Incident issue:
 - Relevant ADR:
 - Regression test:
 - Runbook update:
