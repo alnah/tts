@@ -2,7 +2,17 @@
 
 A code review checks a change before it enters the main branch. It focuses on correctness, comprehension, security, and maintainability. Automated gates handle style and mechanical checks.
 
-## Flow
+## Situation
+
+Use this guide for every pull request. The author supplies a goal, the changes, the evidence, and the risks. A reviewer reads the diff and the linked specification or decision record.
+
+## Problem
+
+Reviews become noisy when they repeat linter work. Shared chat history biases an AI reviewer. A review also cannot settle a new design question in a comment thread. The flow below keeps attention on correctness and risk.
+
+## Response
+
+### Flow
 
 1. The author opens a small pull request with a goal, the changes, the evidence, and the risks.
 2. Automated checks run.
@@ -11,7 +21,7 @@ A code review checks a change before it enters the main branch. It focuses on co
 5. The author updates the change and supplies new evidence.
 6. A human merges after the checks pass.
 
-## What the reviewer checks
+### What the reviewer checks
 
 - Does the change meet the goal and the acceptance criteria?
 - Do tests cover the new behaviour and the edge cases?
@@ -23,7 +33,7 @@ A code review checks a change before it enters the main branch. It focuses on co
 
 The reviewer does not repeat work that a tool can do. Formatting, lint rules, and type errors belong to the gates.
 
-## Review with AI assistance
+### Review with AI assistance
 
 An agent can review a diff, but it must work from a fresh context. Give the reviewer the diff, the specification, and the evidence. Do not give it the author's chat history.
 
@@ -39,7 +49,9 @@ Do not approve the change.
 
 A fresh agent finds some issues. It also finds problems that do not matter. Keep findings that affect correctness or maintenance. Do not add abstractions to satisfy a reviewer that must produce findings.
 
-## Limits
+## Evaluation
+
+### Limits
 
 - No survey or controlled study in the sources consulted measures the quality of AI review. Use it as an extra check, not as the only review.
 - A human remains responsible for the merge decision.
