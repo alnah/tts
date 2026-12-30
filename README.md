@@ -38,8 +38,6 @@ The project targets batch audiobook generation. It supports three modes: preset 
 
 The model weights use Apache-2.0. Output is 24 kHz mono. Each 8-bit model uses about 2.9 GB, and the bf16 model uses 4.2 GB.
 
-## Problem
-
 Cloud TTS costs money per character. It sends the manuscript to a third party. It also gives little control over French pronunciation and voice identity.
 
 Local models exist. Long-form generation still needs chunking, resumable caching, pause management, and guards against degenerate loops. Synthesis must run on the local Apple Silicon GPU through MLX. The machine has no CUDA.
@@ -135,9 +133,7 @@ curl -X POST http://127.0.0.1:8000/v1/audio/speech \
 
 The endpoint also accepts `instruct`, `ref_audio`, and `ref_text`. It does not stream.
 
-## Evaluation
-
-### Performance on an M5 with 32 GB
+## Performance on an M5 with 32 GB
 
 Test: 1.7B model, French text with real accents, 6 chunks, 808 characters.
 
@@ -154,7 +150,7 @@ RTF means audio seconds per compute second. A higher value is better. One hour o
 
 8-bit is 1.5 to 1.7 times faster than bf16. Nobody has verified the difference by ear yet. ASR is clean on both, including accents and consonants. Keep bf16 when fidelity matters. Use 8-bit for bulk generation.
 
-### Numbers, phones, emails, and English words
+## Numbers, phones, emails, and English words
 
 Tests used the Marius clone, bf16, isolated sentences, and transcription with parakeet (literal) and whisper (normalizing). Audio files are in `out/variants_prononciation/`.
 
@@ -175,7 +171,7 @@ Tests used the Marius clone, bf16, isolated sentences, and transcription with pa
 
 Emails remain the weak spot. The model reads the spelled form, but no ASR here confirms that "arobase" lands cleanly. When an address matters, read it in prose instead of reading an email.
 
-### Golden evaluation
+## Golden evaluation
 
 The golden dataset for spoken forms and emails lives in `evals/emails.jsonl`. Text checks run without a model:
 
@@ -191,7 +187,7 @@ scripts/eval_emails.py --audio --limit 2 --threshold 0.6
 
 The check writes wav files and an optional JSON report to `out/eval/`. The current audio baseline on emails is low. The dataset tracks this known weak spot.
 
-### Known limits
+## Known limits
 
 - Diacritics matter. The model reads the literal spelling. An ASCII file ("mouille", "charge", "brule") is pronounced that way. `audiobook.py` warns when French text has zero diacritics.
 - This is not a realtime voice agent. Batch speed is about 2x faster than realtime, and first-token latency is seconds.
@@ -199,7 +195,7 @@ The check writes wav files and an optional JSON report to `out/eval/`. The curre
 - Long text is chunked, so prosody does not span chunk boundaries. Keep chunks sentence-aligned.
 - Cloning requires consent and rights for the reference audio.
 
-### Alternatives not installed
+## Alternatives not installed
 
 - `llama.cpp` `llama-tts` (brew `llama.cpp` 0.9.0, GGUF Q4/Q8): one binary, Metal, `--tts-lang fr`, cloning via `--tts-speaker-file`. It has no preset voices, no VoiceDesign, and no server.
 - Official `qwen-tts` package on PyTorch MPS: reference implementation. It needs float32 for cloning, about 10 GB of RAM, and much more time. Use it only for parity checks.
