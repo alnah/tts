@@ -2,7 +2,17 @@
 
 A diagram helps a reader answer one question about the system. Keep each diagram small, version it with the code, and remove it when it stops being true.
 
-## Rules
+## Situation
+
+Use this folder for architecture views that support the code, a design document, an ADR, or a specification. The code and tests remain the source of truth.
+
+## Problem
+
+Large diagrams hide the answer. Stale diagrams mislead readers. Diagrams can also leak secrets or personal data when they copy production names. The rules below keep each view useful and safe.
+
+## Response
+
+### Rules
 
 1. Use one diagram for one question.
 2. Put diagrams in this folder. Use Mermaid so they render in Markdown.
@@ -19,7 +29,7 @@ A diagram helps a reader answer one question about the system. Keep each diagram
 13. Generate a diagram from code when the source exists. Never edit generated output by hand.
 14. Keep the diagram small. Split it when a reader cannot explain it in one minute.
 
-## Diagram types
+### Diagram types
 
 | Question | Diagram | Lifetime |
 | --- | --- | --- |
@@ -32,7 +42,9 @@ A diagram helps a reader answer one question about the system. Keep each diagram
 
 Templates are in [diagrams.md](diagrams.md). For other diagram types, see the [Mermaid documentation](https://mermaid.js.org/intro/).
 
-## Limits
+## Evaluation
+
+### Limits
 
 - Mermaid renders diagrams in Markdown preview and in GitHub or GitLab. It is not a complete UML tool. Use only the diagram types that answer the question.
 - The code and tests remain the source of truth. A diagram that disagrees with the code is stale.
