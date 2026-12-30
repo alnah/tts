@@ -6,11 +6,7 @@
 | Date | 2026-12-30 |
 | Deciders | alnah |
 
-## Situation
-
 The project needs local French text to speech and voice cloning on an Apple M5 with 32 GB of unified memory. Cloud endpoints add per-character cost and send manuscript text to a third party. The machine has no CUDA.
-
-## Problem
 
 | Alternative | Benefits | Drawbacks | Reason rejected |
 | --- | --- | --- | --- |
@@ -19,11 +15,7 @@ The project needs local French text to speech and voice cloning on an Apple M5 w
 | Official `qwen-tts` PyTorch MPS | Reference implementation | Needs float32 for cloning, around 10 GB RAM, much slower | Throughput and memory |
 | Qwen3-TTS on MLX | Fast, 5.6 GB with 8-bit, cloning, voice design, preset voices, OpenAI-compatible server | Apple Silicon only, young package | Chosen |
 
-## Response
-
 Use Qwen3-TTS 1.7B 12 Hz through MLX (`mlx-audio 0.6.5`) with local model weights. Keep the text preprocessing and chunking layer independent of MLX so it is testable on any platform.
-
-## Evaluation
 
 - Synthesis is tied to Apple Silicon and `mlx-audio`. Linux CI cannot run model generation.
 - Models are 13 GB of local weights, kept outside Git and fetched separately.
@@ -31,7 +23,7 @@ Use Qwen3-TTS 1.7B 12 Hz through MLX (`mlx-audio 0.6.5`) with local model weight
 - `mlx-audio` is an optional dependency extra so tests install without it.
 - Follow-up: evaluate email spelling and 8-bit fidelity with a golden audio/ASR set.
 
-### Links
+## Links
 
 - Design document: [audiobook-pipeline.md](../design/audiobook-pipeline.md)
 - Specification: [spec.md](../spec.md)
