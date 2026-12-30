@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Maintenance checks for the project-keel template repository."""
+"""Maintenance checks for this local TTS repository."""
 import os
 import re
 import subprocess
@@ -17,7 +17,6 @@ REQUIRED = [
     "LICENSE",
     "docs/spec.md",
     "docs/README.md",
-    "docs/start.md",
     "docs/adr/README.md",
     "docs/adr/_template.md",
     "docs/design/README.md",
@@ -41,6 +40,7 @@ REQUIRED = [
     "scripts/test_tdd_gate.py",
     "scripts/check-text.sh",
     "scripts/check-doc-drift.sh",
+    "scripts/check_text.py",
     "specs/README.md",
     ".github/workflows/ci.yml",
     ".agents/README.md",
