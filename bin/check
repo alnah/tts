@@ -38,6 +38,13 @@ if [ -x scripts/check-doc-drift.sh ] && [ -n "$pairs" ]; then
   scripts/check-doc-drift.sh $pairs || exit 1
 fi
 
+if [ -x scripts/repo_checks.py ]; then
+  echo "==> repository checks"
+  for check in links skills layout selftest; do
+    python3 scripts/repo_checks.py "$check" || exit 1
+  done
+fi
+
 if [ "$missing" -ne 0 ]; then
   echo "No complete language adapter found. See adapters/README.md." >&2
   exit 1
