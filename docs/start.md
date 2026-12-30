@@ -2,9 +2,19 @@
 
 This guide follows a project from the first idea to production. Each phase links to the rule document and the tool to use. Read the guide before you write code. Return to it at the start of each phase. For the skill order, see [.agents/README.md](../.agents/README.md#order).
 
-## Phase 1: Frame the problem
+## Context
 
-State the problem in business terms before you choose a technical solution. Match the preparation effort to the risk. A throwaway prototype needs less work than a critical product.
+The guide fits small and large projects. Match the preparation effort to the risk. A throwaway prototype needs less work than a critical product.
+
+## Problem
+
+Teams often skip framing, design, or verification under delivery pressure. The gap appears later as unclear scope, expensive rewrites, or weak checks. The phases below make each decision explicit before it becomes costly to reverse.
+
+## Response
+
+### Phase 1: Frame the problem
+
+State the problem in business terms before you choose a technical solution.
 
 1. Fill [spec.md](spec.md): goal, users, scope inside and outside, critical edge cases, and definition of done.
 2. Record expensive-to-reverse choices in [adr/](adr/README.md): core data model, security boundaries, public API contracts, hosting, and compliance.
@@ -13,7 +23,7 @@ State the problem in business terms before you choose a technical solution. Matc
 
 Tools: Markdown in Git, Mermaid diagrams, and an AI assistant in review mode.
 
-## Phase 2: Build the foundations
+### Phase 2: Build the foundations
 
 Make the repeatable checks automatic before the first feature.
 
@@ -26,7 +36,7 @@ Make the repeatable checks automatic before the first feature.
 7. Keep secrets in environment variables. Commit `.env.example`, never `.env`.
 8. Use Docker or Compose for local dependencies and integration tests. See [runbook.md](operations/runbook.md).
 
-## Phase 3: Design the structure
+### Phase 3: Design the structure
 
 Reduce complexity with clear boundaries.
 
@@ -37,7 +47,7 @@ Reduce complexity with clear boundaries.
 5. Prefer composition over inheritance.
 6. Use diagrams that answer one question. See [diagrams.md](architecture/diagrams.md).
 
-## Phase 4: Implement in small slices
+### Phase 4: Implement in small slices
 
 Plan before you code.
 
@@ -51,9 +61,9 @@ Plan before you code.
 
 Tools: language server, `rg`, `fd`, `jq`, and `ast-grep`.
 
-## Phase 5: Verify and debug
+### Phase 5: Verify and debug
 
-No single check is enough. Combine independent safety nets.
+Combine independent checks.
 
 1. Test public boundaries and edge cases: `0`, `1`, `N`, empty, malformed, and timeout cases.
 2. Prefer simple in-memory fakes and real fixtures to heavy mocks.
@@ -65,7 +75,7 @@ No single check is enough. Combine independent safety nets.
 8. Use structured logs with a trace ID, OpenTelemetry traces, and an error tracker where needed.
 9. Follow [testing.md](quality/testing.md), [review.md](quality/review.md), and the `verify-change` skill. Use a fresh session for review.
 
-## Phase 6: Refactor, measure, and deliver
+### Phase 6: Refactor, measure, and deliver
 
 Improve the code after it works and has tests.
 
@@ -81,7 +91,9 @@ Improve the code after it works and has tests.
 
 Tools: AST tools and codemods, profilers, benchmarks, CI/CD, and dependency and security scans.
 
-## The loop in one view
+## Evaluation
+
+### The loop in one view
 
 1. Spec and ADR: [spec.md](spec.md), [adr/](adr/README.md)
 2. Guards: formatter, linter, strict types, [AGENTS.md](../AGENTS.md), CI
@@ -90,7 +102,7 @@ Tools: AST tools and codemods, profilers, benchmarks, CI/CD, and dependency and 
 5. Verification: [testing.md](quality/testing.md), evals, focused review
 6. Cleanup and production: [improvement.md](quality/improvement.md), [runbook.md](operations/runbook.md)
 
-## Optional processes
+### Optional processes
 
 - Feature specification flow with Spec Kit: [specs/README.md](../specs/README.md).
 - Text, typography, and AI-writing review: [review-text skill](../.agents/skills/review-text/SKILL.md).
