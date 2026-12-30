@@ -8,32 +8,26 @@
 | Authors | [Names] |
 | Status | Draft, Reviewed |
 
-## Situation
-
 [Describe what happened in two or three sentences. Example: a batch run looped on one chunk and produced an unreadable wav.]
 
-### Impact
+## Impact
 
 - Output file or chunk cache affected:
 - Runs or scripts affected:
 - Text or reference audio affected:
 - Cost or time lost:
 
-## Problem
-
-### Timeline
+## Timeline
 
 | Time | Event |
 | --- | --- |
 | [HH:MM] | [Event.] |
 
-### Contributing causes
+## Contributing causes
 
 [Describe the conditions that allowed the incident: chunk text, model precision, cache state, flags, or environment. Do not blame a person.]
 
-## Response
-
-### Detection and actions
+## Detection and actions
 
 - How did the operator detect the incident?
 - What slowed the response?
@@ -43,9 +37,7 @@
 | --- | --- | --- | --- |
 | [Preventive action, test, or documentation fix.] | [Name] | [Date] | [Open] |
 
-## Evaluation
-
-### Links
+## Links
 
 - Incident issue:
 - Relevant ADR:
