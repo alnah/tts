@@ -7,16 +7,11 @@ description: Measure performance, prepare a release, and check production behavi
 
 ## When to use
 
-Use this skill when:
-
-- A bottleneck needs a measured fix.
-- A release needs a flag, a rollback, or a health check.
-- Production metrics need a review.
-- An incident needs a postmortem.
+Use this skill when a bottleneck needs a measured fix, a release needs a flag, rollback, or health check, production metrics need a review, or an incident needs a postmortem. The work must stay on one task: measurement, release, or postmortem. Do not load another skill or list other skill files.
 
 ## Steps
 
-1. Read [improvement.md](../../../docs/quality/improvement.md) and [runbook.md](../../../docs/operations/runbook.md) when relevant. Keep one task in scope: measurement, release, or postmortem. Load no other skill. Do not list or read other skill files. Budget: 4 minutes wall clock and at most 10 shell commands. Stop at the limit and report partial results.
+1. Read [improvement.md](../../../docs/quality/improvement.md) and [runbook.md](../../../docs/operations/runbook.md) when relevant. Keep one task in scope: measurement, release, or postmortem. Budget: 4 minutes wall clock and at most 10 shell commands. Stop at the limit and report partial results.
 2. Use commands and scripts already in the repository. Write temporary scripts and fixtures only under `.tdd/eval/` in the repository, never under `/tmp` or outside the repository. Always pass the repository path as the first argument to a benchmark script. Do not install tools, add a runtime, or rewrite a script in another language without an ADR and human approval.
 3. Measure the unchanged script once before editing. Record the number, command, hardware, and dataset. Stop after this step for a measurement-only task.
 4. For an optimization task, edit the repository file in place. Fix the bottleneck at the right level: algorithm, query, index, batching, streaming, caching, or network call. Do not prototype a candidate in a separate location.
