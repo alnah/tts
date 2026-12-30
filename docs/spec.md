@@ -1,10 +1,8 @@
 # Project specification
 
-## Situation
-
 This project provides local French text to speech and voice cloning for batch audiobook generation. One operator uses it on an Apple Silicon machine (M5, 32 GB) to turn Markdown or text files into single wav files without cloud services.
 
-### Goals
+## Goals
 
 - Generate clean French speech from text or Markdown files with one command.
 - Clone a French reference voice or design a voice from a text description.
@@ -12,7 +10,7 @@ This project provides local French text to speech and voice cloning for batch au
 - Run fully local on Apple Silicon with MLX.
 - Rewrite numbers, phone numbers, postal codes, emails, and decimals into spoken French on request.
 
-### Non-goals
+## Non-goals
 
 - Realtime voice agent or low first-token latency.
 - Cloud API, multi-user server, or hosted deployment.
@@ -20,20 +18,16 @@ This project provides local French text to speech and voice cloning for batch au
 - Speed control: `mlx-audio` does not implement `speed` for this model.
 - Reference audio rights management.
 
-## Problem
-
 Cloud TTS costs money per character, sends text to a third party, and gives little control over French pronunciation and voice identity. Local models exist. Long-form generation still needs chunking, resumable caching, pause management, and guards against degenerate loops.
 
-### Constraints
+## Constraints
 
 - Apple Silicon only for synthesis (MLX). Pure text logic and tests run on any platform.
 - Python 3.13.
 - Models are large local weights authored under Apache-2.0, stored outside Git.
 - Reference audio requires consent and rights.
 
-## Response
-
-### Functional requirements
+## Functional requirements
 
 - The system must load a Qwen3-TTS model from a local directory or a Hugging Face id.
 - The system must support three modes: preset voice plus style, voice design from a description, and voice cloning from reference audio plus transcript.
@@ -46,16 +40,14 @@ Cloud TTS costs money per character, sends text to a third party, and gives litt
 - The system must rewrite safe spoken forms for numbers, ordinals, decimals, phones, postal codes, and emails when `--say-numbers` is set.
 - The system must support `--dry-run` to print the chunk plan without loading a model.
 
-### Non-functional requirements
+## Non-functional requirements
 
 - Batch throughput near 2x realtime with 8-bit models and near 1.3x with bf16.
 - Peak memory around 5.6 GB with 8-bit and 7.4 GB with bf16.
 - Output: 24 kHz mono wav, PCM 16-bit.
 - Resume must survive an interrupted run without regenerating cached chunks.
 
-## Evaluation
-
-### Acceptance criteria
+## Acceptance criteria
 
 - `scripts/check.py` passes: format, lint, deadcode, typecheck, test, build, text, documentation drift, repository checks, and config.
 - Tests cover number spelling, ordinals, digits, phone pairs, spoken-form expansion, markdown normalisation, diacritics warning, chunk splitting including paragraph breaks and hard maximum, and chunk generation, cache hit, overwrite, empty audio, and pause concatenation through a fake generator.
@@ -64,12 +56,12 @@ Cloud TTS costs money per character, sends text to a third party, and gives litt
 - `scripts/eval_emails.py` passes the golden text dataset in `evals/emails.jsonl` with score 1.0.
 - `scripts/eval_emails.py --audio` reports audio/ASR pass rate against a configurable threshold. The current email baseline is tracked, not hidden.
 
-### Open questions
+## Open questions
 
 - 8-bit vs bf16 fidelity by ear: owner alnah, no due date.
 - Email "arobase" reliability: needs a golden audio/ASR evaluation.
 
-### Related documents
+## Related documents
 
 - Feature specifications: `specs/`
 - Decisions: `docs/adr/`
