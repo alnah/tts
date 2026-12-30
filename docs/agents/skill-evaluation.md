@@ -2,7 +2,17 @@
 
 Check that Pi selects the right skill from its name and description, and that the skill changes the agent action on a real task. Run this evaluation when a skill name, description, or workflow changes.
 
-## Selection check
+## Situation
+
+The evaluation does not name the target skill in the prompt. Each run starts in a fresh session. Record the first skill Pi loads, or `none`. Load one skill only. Do not read all skill files.
+
+## Problem
+
+A good skill can fail in two ways. Pi may select the wrong skill, or the selected skill may not change the agent action. Outcome checks also need a stable baseline and a cost limit.
+
+## Response
+
+### Selection check
 
 Start a fresh session in a temporary copy for each prompt. Do not name the skill in the prompt. Record the first skill Pi loads, or `none`. Load one skill only. Do not read all skill files.
 
@@ -19,7 +29,7 @@ Pass rule: the expected skill wins for every prompt in its row, and near misses 
 
 For a small change, test 3 to 6 targeted prompts. Run the full 36-prompt matrix only before a release or a skill overhaul.
 
-## Outcome check
+### Outcome check
 
 Pick one bounded task per skill and one deliverable. For `deliver-change`, use a measurement-only task or one named hotspot. Do not ask for a full script rewrite. Stop a run at 300 seconds. Run it once with the skill and once without it in a fresh session. Do not delete `.agents/skills/<name>/`: `bin/check` requires every skill file. For the run without the procedure, create a fresh temporary copy and a new Git repository with one commit. Replace each skill body with a neutral stub that keeps the name, description, and headings. Start Pi with `--no-skills`. Verify that `bin/check` passes and no procedure loads. Record:
 
@@ -30,7 +40,9 @@ Pick one bounded task per skill and one deliverable. For `deliver-change`, use a
 
 One run is a signal, not proof. Repeat when the result decides a skill change.
 
-## Response to a failure
+## Evaluation
+
+### Response to a failure
 
 - Selection failure: change the name or description first. Add trigger words that match the task.
 - Action failure: add one concrete command, path, or stop condition. Remove instructions the model already follows.
