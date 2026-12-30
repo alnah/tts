@@ -1,12 +1,10 @@
-#!/bin/sh
-set -eu
-validate-pyproject pyproject.toml
-actionlint_bin=$(command -v actionlint || true)
-if [ -z "$actionlint_bin" ] && [ -x "$HOME/go/bin/actionlint" ]; then
-  actionlint_bin="$HOME/go/bin/actionlint"
-fi
-if [ -z "$actionlint_bin" ]; then
-  echo "missing tool: actionlint" >&2
-  exit 1
-fi
-"$actionlint_bin"
+#!/usr/bin/env python3
+"""Run scripts/config.py."""
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "config.py"
+os.execv(sys.executable, [sys.executable, str(SCRIPT), *sys.argv[1:]])

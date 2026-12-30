@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Manage dependencies with `uv` and `pyproject.toml` instead of `requirements.txt`.
+- Uniformize commands in Python: `bin/*` executables delegate to Python modules in `scripts/`; shell files under `scripts/` stay as thin wrappers for project-keel compatibility.
 
 ### Fixed
 

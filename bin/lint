@@ -1,3 +1,10 @@
-#!/bin/sh
-set -eu
-ruff check .
+#!/usr/bin/env python3
+"""Run scripts/lint.py."""
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "lint.py"
+os.execv(sys.executable, [sys.executable, str(SCRIPT), *sys.argv[1:]])

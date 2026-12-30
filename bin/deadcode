@@ -1,3 +1,10 @@
-#!/bin/sh
-set -eu
-vulture audiobook.py tests
+#!/usr/bin/env python3
+"""Run scripts/deadcode.py."""
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "deadcode.py"
+os.execv(sys.executable, [sys.executable, str(SCRIPT), *sys.argv[1:]])

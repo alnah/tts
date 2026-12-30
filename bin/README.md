@@ -6,13 +6,16 @@
 
 | Command | Purpose | Exit code |
 | --- | --- | --- |
-| `bin/check` | Run format, lint, typecheck, test, and build in that order | 0 when every gate passes |
+| `bin/check` | Run format, lint, deadcode, typecheck, test, build, docs, repo, and config gates | 0 when every gate passes |
 | `bin/tdd` | Enforce red, green, and refactor phases around one session | Non-zero on phase violation |
 | `bin/format` | Format source files | Non-zero on failure |
 | `bin/lint` | Report static analysis findings | Non-zero on failure |
 | `bin/typecheck` | Check static types | Non-zero on failure |
 | `bin/test` | Run the test suite | Non-zero on failure |
 | `bin/build` | Build the project artifacts | Non-zero on failure |
+| `bin/deadcode` | Report dead code | Non-zero on failure |
+| `bin/config` | Validate manifest and workflows | Non-zero on failure |
+| `bin/eval` | Run golden spoken-form evaluation | Non-zero below threshold |
 
 ## Rules
 
@@ -22,21 +25,24 @@
 4. A gate must work on a fresh clone after dependency installation.
 5. The CI workflow calls `bin/check` and adds no language setup of its own.
 
-## Template maintenance adapter
+## Python implementation
 
-`project-keel` ships these scripts so its own CI is green:
+`bin/` entries are small Python executables that delegate to Python modules in `scripts/`:
 
-| Gate | Check |
+| Entry | Implementation |
 | --- | --- |
-| `bin/format` | Line endings, final newline, trailing whitespace |
-| `bin/lint` | Typography and AI-writing text check, relative links, skill checks |
-| `bin/typecheck` | Shell syntax and Python compile check for `scripts/` |
-| `bin/test` | Required template files, links, documentation drift self-test |
-| `scripts/audit-repo.sh <path>` | Static read-only audit report for another repository |
-| `bin/tdd` | TDD phase gate: red, green, refactor, review handoff |
-| `bin/build` | Required template layout |
+| `bin/check` | `scripts/check.py` |
+| `bin/format` | `scripts/format.py` |
+| `bin/lint` | `scripts/lint.py` |
+| `bin/typecheck` | `scripts/typecheck.py` |
+| `bin/test` | `scripts/test.py` |
+| `bin/build` | `scripts/build.py` |
+| `bin/deadcode` | `scripts/deadcode.py` |
+| `bin/config` | `scripts/config.py` |
+| `bin/tdd` | `scripts/tdd_gate.py` |
+| `bin/eval` | `scripts/eval_emails.py` |
 
-When you create an application from the template, replace these scripts with the language adapter scripts.
+Repository maintenance checks live in `scripts/` too. The `scripts/check-text.sh`, `scripts/check-doc-drift.sh`, `scripts/audit-repo.sh`, and `scripts/tdd-gate.sh` files stay as thin POSIX wrappers because `project-keel` checks require those names. Their logic is Python: `check_text.py`, `check_doc_drift.py`, `audit_repo.py`, and `tdd_gate.py`.
 
 ## Add an adapter
 
