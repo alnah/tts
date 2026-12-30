@@ -10,26 +10,26 @@
 
 ### Summary
 
-[State the primary requirement and the chosen technical approach.]
+[State the primary TTS requirement and the chosen technical approach.]
 
 ### Technical context
 
-- **Language and version**: [Name and version]
-- **Dependencies**: [Name and version]
-- **Storage**: [Store or none]
-- **Testing**: [Framework and command]
-- **Target platform**: [Platform or runtime]
-- **Performance goals**: [Measurable target or none]
+- **Language and version**: Python 3.13
+- **Dependencies**: [Package and version]
+- **Storage**: [Files, cache, or none]
+- **Testing**: [pytest command and markers]
+- **Target platform**: [Apple Silicon, CPU-only, or both]
+- **Performance goals**: [RTF, memory, or none]
 - **Constraints**: [Limit or rule]
 - **Scale and scope**: [Size of the change]
 
 ## Problem
 
-### Constitution check
+### Repository checks
 
-Confirm that the plan follows the project constitution. State any exception and why the simpler option fails.
+Confirm that the plan follows the repository rules. State any exception and why the simpler option fails.
 
-- Tool-independent records: [Pass or exception]
+- Pure text helpers stay free of MLX imports: [Pass or exception]
 - Tests before code: [Pass or exception]
 - Deterministic gates: [Pass or exception]
 - Small, reviewed changes: [Pass or exception]
