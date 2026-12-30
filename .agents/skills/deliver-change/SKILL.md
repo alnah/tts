@@ -7,7 +7,7 @@ description: Measure batch TTS performance, prepare a release, and check rollbac
 
 ## When to use
 
-Use this skill when a batch generation bottleneck needs a measured fix, a release needs a changelog entry and rollback check, audio metrics need a review, or a bad run needs a postmortem. Keep one task in scope: measurement, release, or postmortem. Do not load another skill or list other skill files.
+Use this skill when a batch generation bottleneck needs a measured fix, a release needs a changelog entry and rollback check, audio metrics need a review, or a bad run needs a postmortem. Keep one task in scope: measurement, release, or postmortem.
 
 ## Steps
 
