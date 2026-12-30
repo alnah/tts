@@ -35,7 +35,7 @@ only-include = ["audiobook.py"]
 [tool.ruff]
 line-length = 120
 target-version = "py313"
-exclude = [".venv", "models", "out", "dist", "build", "scripts/audit_repo.py", "scripts/repo_checks.py", "scripts/tdd_gate.py", "scripts/test_tdd_gate.py", "scripts/eval_emails.py"]
+exclude = [".venv", "models", "out", "dist", "build", "scripts/repo_checks.py", "scripts/tdd_gate.py", "scripts/test_tdd_gate.py", "scripts/eval_emails.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -58,7 +58,7 @@ files = [
   "scripts/deadcode.py",
   "scripts/run_tool.py",
 ]
-exclude = ["^scripts/(audit_repo|repo_checks|tdd_gate|test_tdd_gate|eval_emails)\\.py$", "^adapters/", "^\\.venv/", "^models/", "^out/"]
+exclude = ["^scripts/(repo_checks|tdd_gate|test_tdd_gate|eval_emails)\\.py$", "^\\.venv/", "^models/", "^out/"]
 
 [[tool.mypy.overrides]]
 module = ["mlx_audio.*", "soundfile"]
