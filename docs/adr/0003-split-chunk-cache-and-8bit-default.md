@@ -6,15 +6,13 @@
 | Date | 2026-12-30 |
 | Deciders | alnah |
 
-## Context
+## Situation
 
-Long-form generation takes minutes. The model can loop on one sentence and emit minutes of audio. Running the whole book in one call loses all work on failure. Two model precisions are available: 8-bit and bf16. 8-bit is 1.5 to 1.7 times faster with 5.6 GB peak memory. bf16 peaks at 7.4 GB.
+Long-form generation takes minutes. The model can loop on one sentence and emit minutes of audio. Running the whole book in one call loses all work on failure.
 
-## Decision
+Two model precisions are available: 8-bit and bf16. 8-bit is 1.5 to 1.7 times faster with 5.6 GB peak memory. bf16 peaks at 7.4 GB.
 
-Split input into sentence-aligned chunks, synthesize each chunk once, cache its wav in `<output>.parts/`, and concatenate the chunks on completion. Use 8-bit as the bulk default and bf16 when fidelity matters.
-
-## Alternatives considered
+## Problem
 
 | Alternative | Benefits | Drawbacks | Reason rejected |
 | --- | --- | --- | --- |
@@ -23,7 +21,11 @@ Split input into sentence-aligned chunks, synthesize each chunk once, cache its 
 | bf16 only | Maximum fidelity | Slower and more memory | Throughput for bulk |
 | 8-bit only | Fastest | Unverified by ear | Keep bf16 option |
 
-## Consequences
+## Response
+
+Split input into sentence-aligned chunks, synthesize each chunk once, cache its wav in `<output>.parts/`, and concatenate the chunks on completion. Use 8-bit as the bulk default and bf16 when fidelity matters.
+
+## Evaluation
 
 - Prosody does not span chunk boundaries. Chunks stay sentence-aligned.
 - You can repair one chunk by deleting its wav file.
@@ -31,7 +33,7 @@ Split input into sentence-aligned chunks, synthesize each chunk once, cache its 
 - Per-chunk pauses are explicit. `speed` is not implemented.
 - Follow-up: A/B listen 8-bit against bf16 on a representative French sample.
 
-## Links
+### Links
 
 - Design document: [audiobook-pipeline.md](../design/audiobook-pipeline.md)
 - Specification: [spec.md](../spec.md)
