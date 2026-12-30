@@ -1,8 +1,12 @@
 #!/bin/sh
 set -eu
 validate-pyproject pyproject.toml
-if ! command -v actionlint >/dev/null 2>&1; then
+actionlint_bin=$(command -v actionlint || true)
+if [ -z "$actionlint_bin" ] && [ -x "$HOME/go/bin/actionlint" ]; then
+  actionlint_bin="$HOME/go/bin/actionlint"
+fi
+if [ -z "$actionlint_bin" ]; then
   echo "missing tool: actionlint" >&2
   exit 1
 fi
-actionlint
+"$actionlint_bin"
