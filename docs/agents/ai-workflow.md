@@ -4,7 +4,7 @@ This guide explains how to work with an AI coding assistant in this repository. 
 
 ## Situation
 
-The workflow starts from a stated goal and a small context. It ends with evidence from local commands and a fresh review. The assistant proposes changes; the human keeps control of merges and production.
+The workflow starts from a stated goal and a small context. It ends with evidence from local commands and a fresh review. The assistant proposes changes; the human keeps control of merges.
 
 ## Problem
 
@@ -18,7 +18,7 @@ Assistants can hide scope changes, add dependencies, or weaken checks when a pro
 2. Give the assistant the project context: `AGENTS.md`, the relevant ADR, the specification, and the files to change.
 3. Ask for a plan before code when the change affects more than one file or a public contract.
 4. Keep `AGENTS.md` short. Put commands, tests, and conventions that the code does not show.
-5. Do not paste secrets, personal data, or production credentials into a prompt.
+5. Do not paste secrets, personal data, or tokens into a prompt.
 
 ### While you work
 
@@ -38,7 +38,7 @@ Assistants can hide scope changes, add dependencies, or weaken checks when a pro
 
 ### Rules that do not change with the tool
 
-- Never let an assistant merge, deploy to production, or approve its own work.
+- Never let an assistant merge, approve its own work, or publish generated audio without rights.
 - Never let an assistant weaken a gate to make a check pass.
 - Treat generated code as untrusted input.
 - Record decisions that are expensive to reverse in an ADR.
@@ -49,8 +49,8 @@ Assistants can hide scope changes, add dependencies, or weaken checks when a pro
 
 ### Evidence and limits
 
-Research gives mixed results on productivity. A controlled task with GitHub Copilot finished 55.8% faster ([Peng et al., 2023](https://arxiv.org/abs/2302.06590)). A randomized trial with experienced developers on their own projects found 19% longer completion time ([Becker et al., 2025](https://arxiv.org/abs/2507.09089)). A 2025 survey found that 84% of respondents use or plan to use AI tools, and 46% distrust the accuracy of AI output ([Stack Overflow, 2025](https://survey.stackoverflow.co/2025/ai)). Measure the effect in your own team. Do not generalize from a single task.
+Research gives mixed results on productivity. A controlled task with GitHub Copilot finished 55.8% faster ([Peng et al., 2023](https://arxiv.org/abs/2302.06590)). A randomized trial with experienced developers on their own projects found 19% longer completion time ([Becker et al., 2025](https://arxiv.org/abs/2507.09089)). A 2025 survey found that 84% of respondents use or plan to use AI tools, and 46% distrust the accuracy of AI output ([Stack Overflow, 2025](https://survey.stackoverflow.co/2025/ai)). Measure the effect in your own workflow. Do not generalize from a single task.
 
 ### Spec Kit
 
-When the project enables Spec Kit, use the flow in [specs/README.md](../../specs/README.md). The shared artifacts are `.specify/memory/constitution.md` and `specs/<feature-id>/`. Agent-specific command files stay local.
+Feature specifications use the flow in [specs/README.md](../../specs/README.md). Feature artifacts live under `specs/<feature-id>/`. Agent-specific command files stay local.
