@@ -21,7 +21,7 @@ scripts/tdd_gate.py start --feature <id> --tests '<glob>' --test-cmd '<focused t
 Example:
 
 ```sh
-scripts/tdd_gate.py start --feature order-total --tests 'tests/**' --test-cmd 'pytest tests/test_total.py' --check-cmd 'scripts/check.py'
+scripts/tdd_gate.py start --feature spoken-forms --tests 'tests/**' --test-cmd 'pytest tests/test_audiobook.py' --check-cmd 'scripts/check.py'
 ```
 
 Use `--tests` more than once for several patterns. Use `--red-failure-regex` when the test runner needs a specific failure marker, so a compile error does not count as red. `--max-attempts` defaults to 3.
@@ -41,16 +41,15 @@ Use `--tests` more than once for several patterns. Use `--red-failure-regex` whe
 
 A non-zero exit is not enough. A syntax error or an import error is not a red test. Set `--red-failure-regex` for the test runner failure text, or ask a human to read the failure before the green phase.
 
-For business rules, security, and bug fixes, a human or a fresh test-only session reviews the red test. The author of the implementation does not approve its own test.
+For text rules, security, and bug fixes, a human or a fresh test-only session reviews the red test. The author of the implementation does not approve its own test.
 
 ### Isolation
 
 `scripts/tdd_gate.py` checks `git diff --name-only` and test file hashes. It does not prevent an agent from editing a file and reverting it. Add these layers:
 
 - Deny or read-only rules for test paths during green and refactor in the agent permissions.
-- Sandbox or container with test files mounted read-only for untrusted agents.
 - Pre-commit and pre-push hooks for fast local checks. `git commit --no-verify` bypasses them.
-- CI and branch protection as the final remote gate, when the plan allows it.
+- CI as the final remote gate.
 
 ## Evaluation
 
