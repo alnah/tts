@@ -6,15 +6,11 @@
 
 Each command has one purpose. The exit code tells a caller whether the gate passed. The CI workflow calls `scripts/check.py` and adds no language setup of its own.
 
-## Problem
-
 Gate scripts often drift between branches and machines. A missing gate can pass silently if the runner skips it. A gate can also fail without enough output to diagnose the failure.
 
 The rules below prevent those failure modes.
 
-## Response
-
-### Commands
+## Commands
 
 | Command | Purpose | Exit code |
 | --- | --- | --- |
@@ -29,18 +25,16 @@ The rules below prevent those failure modes.
 | `scripts/config.py` | Validate manifest and workflows | Non-zero on failure |
 | `scripts/eval_emails.py` | Run golden spoken-form evaluation | Non-zero below threshold |
 
-### Implementation
+## Implementation
 
 All command entrypoints are executable Python files under `scripts/`. Shell files under `scripts/` remain thin POSIX wrappers for repository checks.
 
-### Rules
+## Rules
 
 1. Keep one stable entrypoint per task under `scripts/`.
 2. `scripts/check.py` fails when a gate is missing. It does not skip the gate.
 3. Each gate prints the failing command and enough output to diagnose the failure.
 4. A gate must work on a fresh clone after dependency installation.
 5. The CI workflow calls `scripts/check.py` and adds no language setup of its own.
-
-## Evaluation
 
 `scripts/check.py` passes only when every gate passes. A missing gate returns an error. The implementation table shows where each behavior lives, so a change to a gate has one obvious target file.
