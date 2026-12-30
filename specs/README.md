@@ -20,7 +20,7 @@ specs/
     checklists/
 ```
 
-The feature number is sequential. Use a short kebab-case name. Start from [0000-template](0000-template/).
+The feature number is sequential. Use a short kebab-case name.
 
 ## Problem
 
@@ -30,15 +30,13 @@ A feature can drift from the project goals when the specification mixes problem 
 
 ### Flow
 
-1. Specify the feature: `/speckit-specify`
-2. Clarify open points: `/speckit-clarify`
-3. Write the implementation plan: `/speckit-plan`
-4. Split the work into tasks: `/speckit-tasks`
-5. Check consistency: `/speckit-analyze`
-6. Implement: `/speckit-implement`
-7. Check remaining gaps: `/speckit-converge`
-
-Run one step at a time. Review the result before you continue. Use the command syntax of your agent integration.
+1. Write `spec.md`: problem, user stories, requirements, and success criteria.
+2. Resolve open points in `spec.md`.
+3. Write `plan.md`: technical context, structure, phases, and repository checks.
+4. Split the work into ordered tasks in `tasks.md`.
+5. Check that the specification, plan, and tasks agree.
+6. Implement one task at a time with tests.
+7. Check remaining gaps and update the documents.
 
 ### Files
 
@@ -65,4 +63,4 @@ Run one step at a time. Review the result before you continue. Use the command s
 
 ### Status
 
-A feature is ready for implementation when the reviewer accepts `spec.md`, `plan.md`, and `tasks.md`. A feature is complete when `scripts/check.py` is green, the convergence report shows no open gap, and a human approves the pull request.
+A feature is ready for implementation when the reviewer accepts `spec.md`, `plan.md`, and `tasks.md`. A feature is complete when `scripts/check.py` is green and a human approves the pull request.
