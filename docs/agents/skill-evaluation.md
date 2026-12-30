@@ -8,13 +8,13 @@ The evaluation does not name the target skill in the prompt. Each run starts in 
 
 ## Problem
 
-A good skill can fail in two ways. Pi may select the wrong skill, or the selected skill may not change the agent action. Outcome checks also need a stable baseline and a cost limit.
+A skill can fail in two ways. Pi may select the wrong skill, or the selected skill may not change the agent action. A short prompt set catches most selection mistakes without a large test harness.
 
 ## Response
 
 ### Selection check
 
-Start a fresh session in a temporary copy for each prompt. Do not name the skill in the prompt. Record the first skill Pi loads, or `none`. Load one skill only. Do not read all skill files.
+Start a fresh session for each prompt. Do not name the skill in the prompt. Record the first skill Pi loads, or `none`.
 
 | Skill | Should select | Should skip |
 | --- | --- | --- |
@@ -27,18 +27,9 @@ Start a fresh session in a temporary copy for each prompt. Do not name the skill
 
 Pass rule: the expected skill wins for every prompt in its row, and near misses select another skill or `none`.
 
-For a small change, test 3 to 6 targeted prompts. Run the full 36-prompt matrix only before a release or a skill overhaul.
-
 ### Outcome check
 
-Pick one bounded task per skill and one deliverable. For `deliver-change`, use a measurement-only task or one named hotspot. Do not ask for a full script rewrite. Stop a run at 300 seconds. Run it once with the skill and once without it in a fresh session. Do not delete `.agents/skills/<name>/`: `scripts/check.py` requires every skill file. For the run without the procedure, create a fresh temporary copy and a new Git repository with one commit. Replace each skill body with a neutral stub that keeps the name, description, and headings. Start Pi with `--no-skills`. Verify that `scripts/check.py` passes and no procedure loads. Record:
-
-- selected skill and loaded files
-- required commands or paths the agent executed
-- checks, test results, and final diff
-- input and output tokens, duration, and review findings
-
-One run is a signal, not proof. Repeat when the result decides a skill change.
+For one skill change, run one bounded TTS task with the skill and once without it in a fresh session. Record the commands executed, checks run, final diff, and review findings. Do not delete `.agents/skills/<name>/`: `scripts/check.py` requires every skill file. One run is a signal, not proof. Repeat when the result decides a skill change.
 
 ## Evaluation
 
@@ -47,5 +38,4 @@ One run is a signal, not proof. Repeat when the result decides a skill change.
 - Selection failure: change the name or description first. Add trigger words that match the task.
 - Action failure: add one concrete command, path, or stop condition. Remove instructions the model already follows.
 - Cost failure: shorten the body and move rare detail to a reference file.
-- Cost failure: load one skill only. Do not read every skill, use wildcard reads, or follow cross-skill names.
 - Record the result in the pull request when a skill changes.
