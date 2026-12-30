@@ -2,7 +2,9 @@
 
 This folder holds reusable procedures for coding agents. Skills follow an open format and work across agents that read `.agents/` or a linked skill directory. Keep procedures here instead of repeating them in prompts.
 
-## Layout
+## Situation
+
+### Layout
 
 ```
 .agents/
@@ -22,7 +24,11 @@ This folder holds reusable procedures for coding agents. Skills follow an open f
       SKILL.md
 ```
 
-## Rules
+## Problem
+
+Repeated prompts drift from the repository rules. Loading every skill at once also fills the context with tasks that do not apply. The rules below keep each procedure small and current.
+
+### Rules
 
 1. One skill per task or decision.
 2. The skill states when to use it, the steps, and the checks.
@@ -31,7 +37,9 @@ This folder holds reusable procedures for coding agents. Skills follow an open f
 5. Do not put secrets, personal paths, or agent-specific settings in a skill.
 6. Load one skill file only. Never read every skill or a wildcard list.
 
-## Order
+## Response
+
+### Order
 
 Follow the six phases in [../docs/start.md](../docs/start.md). Pick the skill from the trigger and the current phase.
 
@@ -46,8 +54,10 @@ Follow the six phases in [../docs/start.md](../docs/start.md). Pick the skill fr
 
 The phases are sequential. `write-docs` and `review-text` are cross-cutting: use them when their trigger appears, at any point.
 
-## Use
+### Use
 
 Read the skill file before the task. Follow its checks. Report any gap between the skill and the repository rules. The `description` field in each `SKILL.md` states when an agent should load it. Load only the matching skill. Do not read every skill, use wildcard reads, or follow skill names into other files unless the task moves to that phase.
 
-Run [skill evaluation](../docs/agents/skill-evaluation.md) after a name, description, or workflow change.
+## Evaluation
+
+Run [skill evaluation](../docs/agents/skill-evaluation.md) after a name, description, or workflow change. Keep every catalog entry matched to a folder under `.agents/skills/`.
