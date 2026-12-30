@@ -47,7 +47,7 @@ Use this table to find a document and its owner.
 | [quality/improvement.md](quality/improvement.md) | Refactoring, performance, release checks | @alnah |
 | [quality/tdd-gate.md](quality/tdd-gate.md) | Deterministic red, green, refactor phase gate | @alnah |
 | [operations/repository-setup.md](operations/repository-setup.md) | GitHub settings: branch protection, labels, security, release | @alnah |
-| [operations/runbook.md](operations/runbook.md) | Deploy, rollback, and incident steps | @alnah |
+| [operations/runbook.md](operations/runbook.md) | Generation, cache recovery, and rollback steps | @alnah |
 | [operations/postmortem.md](operations/postmortem.md) | Postmortem template | @alnah |
 | [agents/ai-workflow.md](agents/ai-workflow.md) | Rules for AI-assisted work | @alnah |
 | [agents/skill-evaluation.md](agents/skill-evaluation.md) | Skill selection and outcome checks | @alnah |
