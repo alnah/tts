@@ -15,7 +15,7 @@ User stories are ordered by priority. Each story must be testable on its own. A 
 
 #### User story 1: [Title] (Priority: P1)
 
-[Describe the user journey in plain language.]
+[Describe the TTS user journey in plain language.]
 
 **Why this priority**: [Value and reason for the priority.]
 
@@ -50,7 +50,7 @@ User stories are ordered by priority. Each story must be testable on its own. A 
 
 ### Edge cases
 
-- [Case and expected result.]
+- [Text, audio, cache, or model case and expected result.]
 
 ## Response
 
@@ -61,11 +61,11 @@ User stories are ordered by priority. Each story must be testable on its own. A 
 
 ### Key entities
 
-- [Entity]: [What it represents and its key fields.]
+- [Entity, such as a chunk or evaluation row: what it represents and its key fields.]
 
 ## Evaluation
 
 ### Success criteria
 
-- **SC-001**: [Measurable outcome.]
+- **SC-001**: [Measurable text, audio, RTF, or memory outcome.]
 - **SC-002**: [Measurable outcome.]
