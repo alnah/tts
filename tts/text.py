@@ -41,7 +41,12 @@ POSTAL_UNIT_RE = re.compile(
 CEP_RE = re.compile(r"(?<!\d)\d{5}-\d{3}(?!\d)")
 DECIMAL_RE = re.compile(r"(?<!\d)(\d+),(\d+)(?!\d)")
 EN_DECIMAL_RE = re.compile(r"(?<!\d)(\d+)\.(\d+)(?!\d)")
-INTEGER_RE = re.compile(r"(?<![\d.,])\d+(?!\d|[.,]\d|[.,]?[\u00ba\u00aa]|[a-zA-Z\u00e0-\u00ff])")
+GROUPED_DECIMAL_RE = re.compile(r"(?<![\d.,])(\d{1,3}(?:[ \u00a0\u202f]\d{3})+),(\d+)(?!\d)")
+GROUPED_DECIMAL_EN_RE = re.compile(r"(?<![\d.,])(\d{1,3}(?:[ \u00a0\u202f]\d{3})+)\.(\d+)(?!\d)")
+GROUPED_INT_RE = re.compile(r"(?<![\d.,])\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?![\d.,])")
+TIME_RE = re.compile(r"(?<!\w)(\d{1,2})h(\d{2})?(?!\w)")
+NEGATIVE_SIGN_RE = re.compile(r"(?<![\w.,])-(?=\d)")
+INTEGER_RE = re.compile(r"(?<![\w.,])\d+(?!\w|[.,]\d|[.,]?[\u00ba\u00aa])")
 
 CLOSING_PUNCTUATION = "\"'\u00bb)]"
 ABBREVIATIONS = frozenset(
@@ -649,6 +654,18 @@ def _ordinal_re(lang: str) -> re.Pattern[str]:
     return re.compile(r"(?<!\w)(\d+)(?:\.?[\u00ba\u00aa]|er)(?!\w)", re.IGNORECASE)
 
 
+def _is_embedded_number(text: str, start: int, end: int) -> bool:
+    before = text[start - 1] if start > 0 else ""
+    after = text[end] if end < len(text) else ""
+    if before and (before.isalnum() or before == "_"):
+        return True
+    if after and (after.isalnum() or after == "_"):
+        return True
+    if start >= 2 and text[start - 1] == "." and text[start - 2].isdigit():
+        return True
+    return end + 1 < len(text) and text[end] == "." and text[end + 1].isdigit()
+
+
 def expand_spoken_forms(text: str, lang: str = "french") -> str:
     """Rewrite emails, phones, numbers, and ordinals into spoken words."""
     code = _language(lang)
@@ -660,6 +677,7 @@ def expand_spoken_forms(text: str, lang: str = "french") -> str:
             "dash": "tiret",
             "decimal": "virgule",
             "plus": "plus",
+            "minus": "moins",
         },
         "english": {
             "dot": "dot",
@@ -668,6 +686,7 @@ def expand_spoken_forms(text: str, lang: str = "french") -> str:
             "dash": "hyphen",
             "decimal": "point",
             "plus": "plus",
+            "minus": "minus",
         },
         "spanish": {
             "dot": "punto",
@@ -676,6 +695,7 @@ def expand_spoken_forms(text: str, lang: str = "french") -> str:
             "dash": "guion",
             "decimal": "coma",
             "plus": "más",
+            "minus": "menos",
         },
         "portuguese": {
             "dot": "ponto",
@@ -684,6 +704,7 @@ def expand_spoken_forms(text: str, lang: str = "french") -> str:
             "dash": "hífen",
             "decimal": "vírgula",
             "plus": "mais",
+            "minus": "menos",
         },
     }[code]
 
@@ -722,9 +743,30 @@ def expand_spoken_forms(text: str, lang: str = "french") -> str:
         return spoken if spoken is not None else match.group(0)
 
     def decimal(match: re.Match[str]) -> str:
+        if _is_embedded_number(match.string, *match.span()):
+            return match.group(0)
         return f"{number_to_words(int(match.group(1)), code)} {words['decimal']} {say_digits(match.group(2), code)}"
 
+    def grouped_decimal(match: re.Match[str]) -> str:
+        whole = re.sub(r"\s", "", match.group(1))
+        return f"{number_to_words(int(whole), code)} {words['decimal']} {say_digits(match.group(2), code)}"
+
+    def grouped_integer(match: re.Match[str]) -> str:
+        value = re.sub(r"\s", "", match.group(0))
+        return number_to_words(int(value), code)
+
+    def time(match: re.Match[str]) -> str:
+        hour = int(match.group(1))
+        minute = int(match.group(2)) if match.group(2) is not None else 0
+        hour_words = number_to_words(hour, code)
+        if code == "french":
+            hour_label = "une heure" if hour == 1 else f"{hour_words} heures"
+            return hour_label if minute == 0 else f"{hour_label} {number_to_words(minute, code)}"
+        return hour_words if minute == 0 else f"{hour_words} {number_to_words(minute, code)}"
+
     def integer(match: re.Match[str]) -> str:
+        if _is_embedded_number(match.string, *match.span()):
+            return match.group(0)
         value = match.group(0)
         if len(value) > 9:
             return say_digits(value, code)
@@ -737,6 +779,7 @@ def expand_spoken_forms(text: str, lang: str = "french") -> str:
         "portuguese": PT_PHONE_RE,
     }[code]
     decimal_re = EN_DECIMAL_RE if code == "english" else DECIMAL_RE
+    grouped_decimal_re = GROUPED_DECIMAL_EN_RE if code == "english" else GROUPED_DECIMAL_RE
     ordinal_re = _ordinal_re(code)
 
     def expand_paragraph(paragraph: str) -> str:
@@ -746,7 +789,11 @@ def expand_spoken_forms(text: str, lang: str = "french") -> str:
             paragraph = CEP_RE.sub(lambda match: say_digits(re.sub(r"\D", "", match.group(0)), code), paragraph)
         paragraph = POSTAL_RE.sub(postal, paragraph)
         paragraph = ordinal_re.sub(ordinal, paragraph)
+        paragraph = NEGATIVE_SIGN_RE.sub(f"{words['minus']} ", paragraph)
+        paragraph = TIME_RE.sub(time, paragraph)
+        paragraph = grouped_decimal_re.sub(grouped_decimal, paragraph)
         paragraph = decimal_re.sub(decimal, paragraph)
+        paragraph = GROUPED_INT_RE.sub(grouped_integer, paragraph)
         paragraph = INTEGER_RE.sub(integer, paragraph)
         return re.sub(r"\s+", " ", paragraph).strip()
 

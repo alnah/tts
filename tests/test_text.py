@@ -79,6 +79,15 @@ def test_expand_spoken_forms(text: str, expected: str) -> None:
     assert tts_text.expand_spoken_forms(text) == expected
 
 
+def test_expand_spoken_forms_handles_edge_forms() -> None:
+    assert tts_text.expand_spoken_forms("-5", "french") == "moins cinq"
+    assert tts_text.expand_spoken_forms("1 234,56", "french") == ("mille deux cent trente-quatre virgule cinq six")
+    assert tts_text.expand_spoken_forms("1 300 euros", "french") == "mille trois cents euros"
+    assert tts_text.expand_spoken_forms("10h30", "french") == "dix heures trente"
+    assert tts_text.expand_spoken_forms("192.168.1.1", "english") == "192.168.1.1"
+    assert tts_text.expand_spoken_forms("v1.2.3", "english") == "v1.2.3"
+
+
 def test_expand_spoken_forms_preserves_paragraphs() -> None:
     assert tts_text.expand_spoken_forms("Bonjour 12.\n\nSalut 13.", "french") == ("Bonjour douze.\n\nSalut treize.")
 
