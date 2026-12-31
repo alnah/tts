@@ -107,6 +107,25 @@ def synthesize_chunk(
     return data, False
 
 
+def normalize_peak(audio: np.ndarray, target: float = 0.99) -> np.ndarray:
+    """Scale audio so the absolute peak equals target when audio is not silent."""
+    if not audio.size:
+        return audio
+    peak = float(np.max(np.abs(audio)))
+    if peak <= 0 or not np.isfinite(peak):
+        return audio
+    return np.asarray(audio * (target / peak), dtype=np.float32)
+
+
+def write_wav_atomic(path: Path, audio: np.ndarray, sample_rate: int) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    def write(temp: Path) -> None:
+        sf.write(temp, audio, sample_rate, subtype="PCM_16")
+
+    _atomic_write(path, write)
+
+
 def concat_chunks(
     chunks: list[tuple[np.ndarray, bool]],
     sample_rate: int,

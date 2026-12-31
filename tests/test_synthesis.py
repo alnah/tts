@@ -196,6 +196,32 @@ def test_synthesize_chunk_rejects_empty_audio(tmp_path: Path) -> None:
         synthesis.synthesize_chunk(tmp_path / "0001.wav", "Bonjour.", generate, 24000)
 
 
+def test_normalize_peak_scales_both_directions() -> None:
+    quiet = synthesis.normalize_peak(np.full(4, 0.5, dtype=np.float32))
+    loud = synthesis.normalize_peak(np.full(4, 2.0, dtype=np.float32))
+    silent = synthesis.normalize_peak(np.zeros(4, dtype=np.float32))
+    assert np.isclose(np.max(np.abs(quiet)), 0.99)
+    assert np.isclose(np.max(np.abs(loud)), 0.99)
+    assert np.all(silent == 0)
+
+
+def test_write_wav_atomic_preserves_existing_on_failure(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    output = tmp_path / "book.wav"
+    synthesis.write_wav_atomic(output, np.ones(4, dtype=np.float32), 24000)
+    before, _ = sf.read(output, dtype="float32")
+
+    def fail_write(*args: object, **kwargs: object) -> None:
+        del args, kwargs
+        raise RuntimeError("disk full")
+
+    monkeypatch.setattr(sf, "write", fail_write)
+    with pytest.raises(RuntimeError, match="disk full"):
+        synthesis.write_wav_atomic(output, np.zeros(4, dtype=np.float32), 24000)
+    after, _ = sf.read(output, dtype="float32")
+    assert np.array_equal(before, after)
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["book.wav"]
+
+
 def test_concat_chunks_inserts_pause() -> None:
     first = np.ones(10, dtype=np.float32)
     second = np.full(20, 2.0, dtype=np.float32)

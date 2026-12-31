@@ -40,7 +40,7 @@
 
 ## Proposal
 
-Normalise input, optionally expand spoken forms, and split text into sentence-aligned chunks near 320 characters with a 600-character hard cap. Generate each chunk, cache it, and concatenate the chunks with pauses.
+Normalise input, optionally expand spoken forms, and split text into sentence-aligned chunks near 320 characters with a 600-character hard cap. Generate each chunk, cache it, concatenate the chunks with pauses, normalise output peak to 0.99, and write the final wav atomically.
 
 ## Module map
 

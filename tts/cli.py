@@ -29,9 +29,15 @@ import time
 from pathlib import Path
 
 import numpy as np
-import soundfile as sf
 
-from .synthesis import cache_signature, concat_chunks, load_reference, synthesize_chunk
+from .synthesis import (
+    cache_signature,
+    concat_chunks,
+    load_reference,
+    normalize_peak,
+    synthesize_chunk,
+    write_wav_atomic,
+)
 from .text import (
     accent_warning,
     expand_spoken_forms,
@@ -210,10 +216,8 @@ def main() -> int:
         synthesized.append((data, para_break))
 
     full = concat_chunks(synthesized, sample_rate, args.pause, args.paragraph_pause)
-    peak = float(np.max(np.abs(full))) if full.size else 0.0
-    if peak > 0.99:
-        full = full * (0.99 / peak)
-    sf.write(output, full, sample_rate, subtype="PCM_16")
+    full = normalize_peak(full)
+    write_wav_atomic(output, full, sample_rate)
     print(f"wrote {output} ({full.size / sample_rate / 60:.1f} min, {sample_rate} Hz)")
     if compute_seconds:
         avg_rtf = audio_seconds / compute_seconds
