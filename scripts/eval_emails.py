@@ -10,6 +10,8 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -53,13 +55,15 @@ def run_text(cases: list[dict[str, Any]], lang: str = "french") -> dict[str, Any
     results = []
     for case in cases:
         spoken = expand_spoken_forms(case["input"], lang)
-        passed = spoken == case["expected_spoken"]
+        missing = missing_terms(spoken, case["required_terms"])
+        passed = spoken == case["expected_spoken"] and not missing
         results.append(
             {
                 "id": case["id"],
                 "input": case["input"],
                 "expected_spoken": case["expected_spoken"],
                 "spoken": spoken,
+                "missing_terms": missing,
                 "passed": passed,
             }
         )
@@ -67,6 +71,14 @@ def run_text(cases: list[dict[str, Any]], lang: str = "french") -> dict[str, Any
         print(f"[text] {status} {case['id']}: {spoken}")
     passed_count = sum(1 for result in results if result["passed"])
     return {"mode": "text", "passed": passed_count, "total": len(results), "results": results}
+
+
+def concat_audio_pieces(items: list[Any]) -> Any:
+    pieces = [np.asarray(item.audio, dtype=np.float32).reshape(-1) for item in items]
+    non_empty = [piece for piece in pieces if piece.size]
+    if not non_empty:
+        raise ValueError("empty audio")
+    return np.concatenate(non_empty)
 
 
 def run_audio(
@@ -78,7 +90,6 @@ def run_audio(
     output_dir: Path,
     lang: str = "french",
 ) -> dict[str, Any]:
-    import numpy as np
     import soundfile as sf
     from mlx_audio.stt.utils import load_model as load_stt_model
     from mlx_audio.tts.utils import load_model
@@ -101,8 +112,10 @@ def run_audio(
                 lang,
             )
         )
-        pieces = [np.asarray(item.audio, dtype=np.float32).reshape(-1) for item in results_gen]
-        audio = np.concatenate([piece for piece in pieces if piece.size])
+        try:
+            audio = concat_audio_pieces(results_gen)
+        except ValueError as exc:
+            raise ValueError(f"{case['id']}: {exc}") from exc
         wav_path = output_dir / f"{case['id']}.wav"
         sf.write(wav_path, audio, sample_rate, subtype="PCM_16")
         transcript = str(asr.generate(str(wav_path)).text)
