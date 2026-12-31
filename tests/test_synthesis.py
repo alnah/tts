@@ -2,6 +2,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import soundfile as sf
 
 from tts import synthesis
 
@@ -105,6 +106,75 @@ def test_synthesize_chunk_overwrite_regenerates(tmp_path: Path) -> None:
     _, cached = synthesis.synthesize_chunk(part, "Bonjour.", generate, 24000, overwrite=True)
     assert cached is False
     assert calls == 2
+
+
+def test_synthesize_chunk_regenerates_wrong_sample_rate(tmp_path: Path) -> None:
+    calls = 0
+
+    def generate(chunk: str, max_tokens: int) -> np.ndarray:
+        nonlocal calls
+        calls += 1
+        return np.ones(4, dtype=np.float32)
+
+    part = tmp_path / "0001.wav"
+    synthesis.synthesize_chunk(part, "Bonjour.", generate, 24000)
+    sf.write(part, np.zeros(4, dtype=np.float32), 16000)
+    _, cached = synthesis.synthesize_chunk(part, "Bonjour.", generate, 24000)
+    assert cached is False
+    assert calls == 2
+
+
+def test_synthesize_chunk_regenerates_stereo_cache(tmp_path: Path) -> None:
+    calls = 0
+
+    def generate(chunk: str, max_tokens: int) -> np.ndarray:
+        nonlocal calls
+        calls += 1
+        return np.ones(4, dtype=np.float32)
+
+    part = tmp_path / "0001.wav"
+    synthesis.synthesize_chunk(part, "Bonjour.", generate, 24000)
+    sf.write(part, np.zeros((4, 2), dtype=np.float32), 24000)
+    _, cached = synthesis.synthesize_chunk(part, "Bonjour.", generate, 24000)
+    assert cached is False
+    assert calls == 2
+
+
+def test_synthesize_chunk_regenerates_empty_cache(tmp_path: Path) -> None:
+    calls = 0
+
+    def generate(chunk: str, max_tokens: int) -> np.ndarray:
+        nonlocal calls
+        calls += 1
+        return np.ones(4, dtype=np.float32)
+
+    part = tmp_path / "0001.wav"
+    synthesis.synthesize_chunk(part, "Bonjour.", generate, 24000)
+    with sf.SoundFile(part, "w", samplerate=24000, channels=1):
+        pass
+    _, cached = synthesis.synthesize_chunk(part, "Bonjour.", generate, 24000)
+    assert cached is False
+    assert calls == 2
+
+
+def test_synthesize_chunk_failed_write_preserves_existing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def generate(chunk: str, max_tokens: int) -> np.ndarray:
+        return np.ones(4, dtype=np.float32)
+
+    part = tmp_path / "0001.wav"
+    synthesis.synthesize_chunk(part, "Bonjour.", generate, 24000)
+    before, _ = sf.read(part, dtype="float32")
+
+    def fail_write(*args: object, **kwargs: object) -> None:
+        del args, kwargs
+        raise RuntimeError("disk full")
+
+    monkeypatch.setattr(sf, "write", fail_write)
+    with pytest.raises(RuntimeError, match="disk full"):
+        synthesis.synthesize_chunk(part, "Salut.", generate, 24000)
+    after, _ = sf.read(part, dtype="float32")
+    assert np.array_equal(before, after)
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["0001.key", "0001.wav"]
 
 
 def test_synthesize_chunk_max_tokens_override(tmp_path: Path) -> None:

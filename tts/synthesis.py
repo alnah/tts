@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import tempfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -49,6 +51,30 @@ def chunk_token_cap(chunk: str) -> int:
     return max(128, int(len(chunk) * 2.2) + 64)
 
 
+def _atomic_write(path: Path, write: Callable[[Path], None]) -> None:
+    descriptor, temp_name = tempfile.mkstemp(prefix=f".{path.stem}.", suffix=path.suffix, dir=path.parent)
+    os.close(descriptor)
+    temp_path = Path(temp_name)
+    try:
+        write(temp_path)
+        os.replace(temp_path, path)
+    except BaseException:
+        temp_path.unlink(missing_ok=True)
+        raise
+
+
+def _read_cached_chunk(part: Path, sample_rate: int) -> np.ndarray | None:
+    try:
+        info = sf.info(part)
+        if info.samplerate != sample_rate or info.channels != 1:
+            return None
+        data, _ = sf.read(part, dtype="float32")
+    except (RuntimeError, ValueError):
+        return None
+    flat = np.asarray(data, dtype=np.float32).reshape(-1)
+    return flat if flat.size else None
+
+
 def synthesize_chunk(
     part: Path,
     chunk: str,
@@ -63,13 +89,21 @@ def synthesize_chunk(
     key = chunk_cache_key(chunk, sample_rate, cap, cache_key)
     key_path = part.with_suffix(".key")
     if part.exists() and key_path.is_file() and key_path.read_text(encoding="utf-8").strip() == key and not overwrite:
-        data, _ = sf.read(part, dtype="float32")
-        return np.asarray(data, dtype=np.float32).reshape(-1), True
+        cached = _read_cached_chunk(part, sample_rate)
+        if cached is not None:
+            return cached, True
     data = np.asarray(generate_chunk(chunk, cap), dtype=np.float32).reshape(-1)
     if not data.size:
         raise ValueError(f"empty audio for chunk: {part.name}")
-    sf.write(part, data, sample_rate, subtype="PCM_16")
-    key_path.write_text(f"{key}\n", encoding="utf-8")
+
+    def write_wav(temp: Path) -> None:
+        sf.write(temp, data, sample_rate, subtype="PCM_16")
+
+    def write_key(temp: Path) -> None:
+        temp.write_text(f"{key}\n", encoding="utf-8")
+
+    _atomic_write(part, write_wav)
+    _atomic_write(key_path, write_key)
     return data, False
 
 
