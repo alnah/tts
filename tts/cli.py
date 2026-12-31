@@ -33,6 +33,7 @@ from typing import Any
 import numpy as np
 
 from .synthesis import (
+    EmptyAudioError,
     cache_signature,
     concat_chunks,
     load_reference,
@@ -125,6 +126,16 @@ def main() -> int:
     if args.ref_audio and not args.ref_text:
         print("error: --ref-audio requires --ref-text (ICL cloning).", file=sys.stderr)
         return 1
+    if args.ref_text and not args.ref_audio:
+        print("error: --ref-text requires --ref-audio.", file=sys.stderr)
+        return 1
+    if args.ref_audio:
+        if args.voice or args.instruct:
+            print("error: cannot combine --ref-audio with --voice or --instruct.", file=sys.stderr)
+            return 1
+        if not Path(args.ref_audio).is_file():
+            print(f"error: reference audio not found: {args.ref_audio}", file=sys.stderr)
+            return 1
     try:
         lang = normalize_language(args.lang)
     except ValueError as exc:
@@ -194,7 +205,8 @@ def main() -> int:
             )
         )
         pieces = [np.asarray(r.audio, dtype=np.float32).reshape(-1) for r in results]
-        return np.concatenate([p for p in pieces if p.size]) if pieces else np.zeros(0, np.float32)
+        non_empty = [piece for piece in pieces if piece.size]
+        return np.concatenate(non_empty) if non_empty else np.zeros(0, np.float32)
 
     synthesized: list[tuple[np.ndarray, bool]] = []
     audio_seconds = 0.0
@@ -213,8 +225,11 @@ def main() -> int:
                 max_tokens=args.max_tokens,
                 cache_key=cache_key,
             )
-        except ValueError:
+        except EmptyAudioError:
             print(f"error: empty audio for chunk {i}", file=sys.stderr)
+            return 1
+        except ValueError as exc:
+            print(f"error: synthesis failed for chunk {i}: {exc}", file=sys.stderr)
             return 1
         elapsed = time.time() - start
         if cached:

@@ -65,6 +65,123 @@ def test_cli_rejects_invalid_numeric_options(tmp_path: Path, extra: list[str], m
     assert message in result.stderr
 
 
+def test_cli_rejects_missing_reference_audio(tmp_path: Path) -> None:
+    source = tmp_path / "sample.txt"
+    source.write_text("Hello.", encoding="utf-8")
+    result = run_cli(
+        str(source),
+        "--model",
+        "fake",
+        "--ref-audio",
+        str(tmp_path / "missing.wav"),
+        "--ref-text",
+        "Hello.",
+        "--dry-run",
+    )
+    assert result.returncode == 1
+    assert "reference audio not found" in result.stderr
+
+
+def test_cli_rejects_incompatible_reference_flags(tmp_path: Path) -> None:
+    source = tmp_path / "sample.txt"
+    source.write_text("Hello.", encoding="utf-8")
+    reference = tmp_path / "ref.wav"
+    reference.write_bytes(b"not audio")
+    with_voice = run_cli(
+        str(source),
+        "--model",
+        "fake",
+        "--ref-audio",
+        str(reference),
+        "--ref-text",
+        "Hello.",
+        "--voice",
+        "Ryan",
+        "--dry-run",
+    )
+    assert with_voice.returncode == 1
+    assert "cannot combine" in with_voice.stderr
+    without_audio = run_cli(
+        str(source),
+        "--model",
+        "fake",
+        "--ref-text",
+        "Hello.",
+        "--dry-run",
+    )
+    assert without_audio.returncode == 1
+    assert "--ref-text requires --ref-audio" in without_audio.stderr
+
+
+def test_cli_reports_synthesis_error_without_traceback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    class FailingModel:
+        sample_rate = 24000
+        config = SimpleNamespace(tts_model_type="base")
+
+        def generate(self, **kwargs: object) -> list[SimpleNamespace]:
+            del kwargs
+            raise ValueError("unsupported voice")
+
+    source = tmp_path / "book.txt"
+    source.write_text("Bonjour école.", encoding="utf-8")
+    monkeypatch.setattr(cli, "load_tts_model", lambda path: FailingModel())
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "tts",
+            str(source),
+            "--model",
+            "fake-model",
+            "--lang",
+            "french",
+            "-o",
+            str(tmp_path / "out.wav"),
+        ],
+    )
+    assert cli.main() == 1
+    stderr = capsys.readouterr().err
+    assert "error:" in stderr
+    assert "unsupported voice" in stderr
+    assert "Traceback" not in stderr
+
+
+def test_cli_reports_empty_audio_without_traceback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    class EmptyModel:
+        sample_rate = 24000
+        config = SimpleNamespace(tts_model_type="base")
+
+        def generate(self, **kwargs: object) -> list[SimpleNamespace]:
+            del kwargs
+            return [SimpleNamespace(audio=np.zeros(0, dtype=np.float32))]
+
+    source = tmp_path / "book.txt"
+    source.write_text("Bonjour école.", encoding="utf-8")
+    monkeypatch.setattr(cli, "load_tts_model", lambda path: EmptyModel())
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "tts",
+            str(source),
+            "--model",
+            "fake-model",
+            "--lang",
+            "french",
+            "-o",
+            str(tmp_path / "out.wav"),
+        ],
+    )
+    assert cli.main() == 1
+    stderr = capsys.readouterr().err
+    assert "empty audio for chunk 1" in stderr
+    assert "Traceback" not in stderr
+
+
 def test_cli_synthesis_loop_uses_fake_model_and_cache(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

@@ -31,7 +31,7 @@ Cloud TTS costs money per character, sends text to a third party, and gives litt
 ## Functional requirements
 
 - The system must load a Qwen3-TTS model from a local directory or a Hugging Face id.
-- The system must support three modes: preset voice plus style, voice design from a description, and voice cloning from reference audio plus transcript.
+- The system must support three modes: preset voice plus style, voice design from a description, and voice cloning from reference audio plus transcript. It must reject missing reference files and incompatible reference flags before loading the model, and report synthesis failures without a traceback.
 - The system must accept `french`, `english`, `spanish`, `portuguese`, common aliases (`fr`, `en`, `es`, `pt`, `pt-br`), and `auto` for `--lang`, and reject unknown languages.
 - The system must split input into sentence-aligned chunks with configurable target and hard maximum sizes.
 - The system must cache each chunk wav with a key derived from chunk text and synthesis parameters, resume from matching entries unless `--overwrite` is set, and regenerate stale entries.

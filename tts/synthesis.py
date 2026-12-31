@@ -14,6 +14,10 @@ import numpy as np
 import soundfile as sf
 
 
+class EmptyAudioError(ValueError):
+    """Raised when synthesis produces no audio samples."""
+
+
 def load_reference(path: str | None, sample_rate: int) -> Any:
     if not path:
         return None
@@ -96,7 +100,7 @@ def synthesize_chunk(
             return cached, True
     data = np.asarray(generate_chunk(chunk, cap), dtype=np.float32).reshape(-1)
     if not data.size:
-        raise ValueError(f"empty audio for chunk: {part.name}")
+        raise EmptyAudioError(f"empty audio for chunk: {part.name}")
 
     def write_wav(temp: Path) -> None:
         sf.write(temp, data, sample_rate, subtype="PCM_16")

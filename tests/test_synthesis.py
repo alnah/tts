@@ -200,7 +200,7 @@ def test_synthesize_chunk_rejects_empty_audio(tmp_path: Path) -> None:
     def generate(chunk: str, max_tokens: int) -> np.ndarray:
         return np.zeros(0, dtype=np.float32)
 
-    with pytest.raises(ValueError, match="empty audio"):
+    with pytest.raises(synthesis.EmptyAudioError, match="empty audio"):
         synthesis.synthesize_chunk(tmp_path / "0001.wav", "Bonjour.", generate, 24000)
 
 
