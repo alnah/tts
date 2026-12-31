@@ -76,6 +76,10 @@ def test_expand_spoken_forms(text: str, expected: str) -> None:
     assert tts_text.expand_spoken_forms(text) == expected
 
 
+def test_expand_spoken_forms_preserves_paragraphs() -> None:
+    assert tts_text.expand_spoken_forms("Bonjour 12.\n\nSalut 13.", "french") == ("Bonjour douze.\n\nSalut treize.")
+
+
 def test_normalize_strips_markdown() -> None:
     raw = "# Title\n\n- item *one*\n\n**bold** line"
     assert tts_text.normalize(raw) == "Title\n\nitem one\n\nbold line"

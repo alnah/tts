@@ -646,16 +646,27 @@ def expand_spoken_forms(text: str, lang: str = "french") -> str:
         "spanish": ES_PHONE_RE,
         "portuguese": PT_PHONE_RE,
     }[code]
-    text = EMAIL_RE.sub(email, text)
-    text = phone_re.sub(phone, text)
-    if code == "portuguese":
-        text = CEP_RE.sub(lambda match: say_digits(re.sub(r"\D", "", match.group(0)), code), text)
-    text = POSTAL_RE.sub(postal, text)
-    text = _ordinal_re(code).sub(ordinal, text)
     decimal_re = EN_DECIMAL_RE if code == "english" else DECIMAL_RE
-    text = decimal_re.sub(decimal, text)
-    text = INTEGER_RE.sub(integer, text)
-    return re.sub(r"\s+", " ", text).strip()
+    ordinal_re = _ordinal_re(code)
+
+    def expand_paragraph(paragraph: str) -> str:
+        paragraph = EMAIL_RE.sub(email, paragraph)
+        paragraph = phone_re.sub(phone, paragraph)
+        if code == "portuguese":
+            paragraph = CEP_RE.sub(lambda match: say_digits(re.sub(r"\D", "", match.group(0)), code), paragraph)
+        paragraph = POSTAL_RE.sub(postal, paragraph)
+        paragraph = ordinal_re.sub(ordinal, paragraph)
+        paragraph = decimal_re.sub(decimal, paragraph)
+        paragraph = INTEGER_RE.sub(integer, paragraph)
+        return re.sub(r"\s+", " ", paragraph).strip()
+
+    paragraphs: list[str] = []
+    for block in re.split(r"\n\s*\n", text):
+        expanded_lines = [expand_paragraph(line) for line in block.splitlines() if line.strip()]
+        expanded = " ".join(line for line in expanded_lines if line)
+        if expanded:
+            paragraphs.append(expanded)
+    return "\n\n".join(paragraphs)
 
 
 def normalize(text: str) -> str:
