@@ -51,7 +51,7 @@ Cloud TTS costs money per character, sends text to a third party, and gives litt
 
 - `scripts/check.py` passes: format, lint, deadcode, typecheck, test, build, text, documentation drift, repository checks, and config.
 - Tests cover number spelling, ordinals, digits, phone pairs, spoken-form expansion, markdown normalisation, diacritics warning, chunk splitting including paragraph breaks and hard maximum, and chunk generation, cache hit, overwrite, empty audio, and pause concatenation through a fake generator.
-- `audiobook.py --dry-run` prints the chunk plan for `samples/sample_fr.md` without loading a model.
+- `python -m tts samples/sample_fr.md --model models/Qwen3-TTS-12Hz-1.7B-Base-8bit --dry-run` prints the chunk plan for `samples/sample_fr.md` without loading a model.
 - A cached chunk wav in `<output>.parts/` is reused on the next run and regenerated with `--overwrite`.
 - `scripts/eval_emails.py` passes the golden text dataset in `evals/emails.jsonl` with score 1.0.
 - `scripts/eval_emails.py --audio` reports audio/ASR pass rate against a configurable threshold. The current email baseline is tracked, not hidden.

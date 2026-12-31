@@ -8,7 +8,7 @@ A long batch can stop after minutes of work. A bad chunk can loop, produce wrong
 
 ## Generate
 
-1. Check the chunk plan first: `python audiobook.py samples/sample_fr.md --model models/Qwen3-TTS-12Hz-1.7B-Base-8bit --dry-run`.
+1. Check the chunk plan first: `python -m tts samples/sample_fr.md --model models/Qwen3-TTS-12Hz-1.7B-Base-8bit --dry-run`.
 2. Run the real command with the chosen model, reference, and output path.
 3. Watch per-chunk lines for RTF and runaway warnings.
 4. Confirm the output duration and listen to a sample.

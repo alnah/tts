@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import audiobook  # noqa: E402
+from tts.synthesis import chunk_token_cap, load_reference  # noqa: E402
+from tts.text import expand_spoken_forms  # noqa: E402
 
 DEFAULT_DATASET = ROOT / "evals" / "emails.jsonl"
 
@@ -50,7 +51,7 @@ def missing_terms(transcript: str, required_terms: list[str]) -> list[str]:
 def run_text(cases: list[dict[str, Any]]) -> dict[str, Any]:
     results = []
     for case in cases:
-        spoken = audiobook.expand_spoken_forms(case["input"])
+        spoken = expand_spoken_forms(case["input"])
         passed = spoken == case["expected_spoken"]
         results.append(
             {
@@ -82,19 +83,19 @@ def run_audio(
 
     tts = load_model(model_path)
     sample_rate = int(getattr(tts, "sample_rate", 24000))
-    ref = audiobook.load_reference(str(ref_audio), sample_rate)
+    ref = load_reference(str(ref_audio), sample_rate)
     asr = load_stt_model(asr_model)
     output_dir.mkdir(parents=True, exist_ok=True)
     results = []
     for case in cases:
-        spoken = audiobook.expand_spoken_forms(case["input"])
+        spoken = expand_spoken_forms(case["input"])
         results_gen = list(
             tts_generate(
                 tts,
                 spoken,
                 ref,
                 ref_text,
-                audiobook.chunk_token_cap(spoken),
+                chunk_token_cap(spoken),
             )
         )
         pieces = [np.asarray(item.audio, dtype=np.float32).reshape(-1) for item in results_gen]

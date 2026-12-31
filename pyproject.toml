@@ -16,6 +16,9 @@ dependencies = [
 [project.optional-dependencies]
 tts = ["mlx-audio>=0.6.5"]
 
+[project.scripts]
+tts = "tts.cli:main"
+
 [dependency-groups]
 dev = [
   "build",
@@ -30,7 +33,7 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-only-include = ["audiobook.py"]
+packages = ["tts"]
 
 [tool.ruff]
 line-length = 120
@@ -44,7 +47,7 @@ select = ["E", "F", "I", "UP", "B"]
 python_version = "3.13"
 strict = true
 files = [
-  "audiobook.py",
+  "tts",
   "tests",
   "scripts/check.py",
   "scripts/check_text.py",
@@ -77,12 +80,12 @@ markers = [
 
 [tool.coverage.run]
 branch = true
-source = ["audiobook"]
+source = ["tts"]
 
 [tool.coverage.report]
 show_missing = true
 
 [tool.vulture]
-paths = ["audiobook.py", "tests"]
+paths = ["tts", "tests"]
 min_confidence = 80
 ignore_names = ["test_*"]

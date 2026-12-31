@@ -7,7 +7,7 @@ from run_tool import run
 
 
 def main() -> int:
-    return run(["vulture", "audiobook.py", "tests"])
+    return run(["vulture", "tts", "tests"])
 
 
 if __name__ == "__main__":

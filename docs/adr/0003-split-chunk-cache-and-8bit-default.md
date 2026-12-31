@@ -27,6 +27,6 @@ Split input into sentence-aligned chunks, synthesize each chunk once, cache its 
 
 ## Links
 
-- Design document: [audiobook-pipeline.md](../design/audiobook-pipeline.md)
+- Design document: [tts-pipeline.md](../design/tts-pipeline.md)
 - Specification: [spec.md](../spec.md)
 - Related ADRs: [ADR-0002](0002-use-qwen3-tts-on-mlx.md)

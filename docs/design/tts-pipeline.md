@@ -1,4 +1,4 @@
-# Design: Audiobook pipeline
+# Design: TTS pipeline
 
 | Field | Value |
 | --- | --- |
@@ -7,7 +7,7 @@
 | Status | Accepted |
 | Related ADR | [ADR-0003](../adr/0003-split-chunk-cache-and-8bit-default.md) |
 
-`audiobook.py` turns a text or Markdown file into one wav. Long input needs chunking, resume, pauses, and guards against model loops. The model runs behind MLX on Apple Silicon. Text preprocessing is deterministic and testable everywhere.
+`python -m tts` turns a text or Markdown file into one wav. Long input needs chunking, resume, pauses, and guards against model loops. The model runs behind MLX on Apple Silicon. Text preprocessing is deterministic and testable everywhere.
 
 ## Goals
 
@@ -42,8 +42,10 @@ Normalise input, optionally expand spoken forms, and split text into sentence-al
 
 ## Module map
 
-- `audiobook.py`: CLI, pure text helpers, chunk planning, synthesis loop, and concatenation.
-- `tests/test_audiobook.py`: pure helper and chunk planning tests.
+- `tts/cli.py`: CLI and synthesis loop.
+- `tts/text.py`: text normalisation, spoken forms, and chunk planning.
+- `tts/synthesis.py`: reference loading, chunk cache, token cap, and concatenation.
+- `tests/test_text.py`, `tests/test_synthesis.py`: unit tests.
 - `docs/`: records and rules.
 - `samples/`: sample inputs.
 - `ref/`: local reference metadata and transcripts. Wav files stay untracked.

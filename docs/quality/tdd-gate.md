@@ -15,7 +15,7 @@ scripts/tdd_gate.py start --feature <id> --tests '<glob>' --test-cmd '<focused t
 Example:
 
 ```sh
-scripts/tdd_gate.py start --feature spoken-forms --tests 'tests/**' --test-cmd 'pytest tests/test_audiobook.py' --check-cmd 'scripts/check.py'
+scripts/tdd_gate.py start --feature spoken-forms --tests 'tests/**' --test-cmd 'pytest tests/test_text.py' --check-cmd 'scripts/check.py'
 ```
 
 Use `--tests` more than once for several patterns. Use `--red-failure-regex` when the test runner needs a specific failure marker, so a compile error does not count as red. `--max-attempts` defaults to 3.

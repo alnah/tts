@@ -10,7 +10,7 @@ The project targets batch audiobook generation. It supports three modes: preset 
 
 | Path | Purpose |
 | --- | --- |
-| `audiobook.py` | Batch driver for long text: chunking, resume, concat, and spoken forms |
+| `tts/` | Package: CLI (`cli.py`), text rules (`text.py`), synthesis and cache (`synthesis.py`) |
 | `scripts/` | Stable commands: `scripts/check.py`, `scripts/format.py`, `scripts/lint.py`, `scripts/typecheck.py`, `scripts/test.py`, `scripts/build.py`, `scripts/tdd_gate.py` |
 | `docs/spec.md` | Project goals, requirements, and acceptance criteria |
 | `docs/adr/` | Decision records |
@@ -66,7 +66,7 @@ Use 3 to 10 s of clean audio with one speaker. `--ref-text` must contain the exa
 Regenerate the designed narrator:
 
 ```bash
-python audiobook.py ref/voice_fr_design.txt \
+python -m tts ref/voice_fr_design.txt \
   --model models/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit \
   --instruct "Voix feminine francaise posee, debit lent, pour un livre audio." \
   --lang french -o ref/voice_fr_design.wav --overwrite
@@ -75,21 +75,21 @@ python audiobook.py ref/voice_fr_design.txt \
 Clone a reference voice:
 
 ```bash
-python audiobook.py book.md \
+python -m tts book.md \
   --model models/Qwen3-TTS-12Hz-1.7B-Base-bf16 \
   --ref-audio ref/marius_ref.wav \
   --ref-text "$(cat ref/marius_ref.txt)" \
   --lang french -o out/book.wav
 ```
 
-If you omit `--ref-text`, the tool falls back to speaker-embedding-only cloning (x-vector). This still works and is slightly less faithful. It also avoids transcript risk. `audiobook.py` requires both options. The raw CLI does not.
+If you omit `--ref-text`, the tool falls back to speaker-embedding-only cloning (x-vector). This still works and is slightly less faithful. It also avoids transcript risk. The CLI requires both options. The raw CLI does not.
 
 ### Use a preset voice with CustomVoice
 
 Speakers: `Vivian`, `Serena`, `Uncle_Fu`, `Dylan`, `Eric` (Chinese natives), `Ryan`, `Aiden` (English natives), `Ono_Anna` (JP), `Sohee` (KR). There is no French native preset. Expect a light accent on French. For native French, clone a French reference instead.
 
 ```bash
-python audiobook.py book.md \
+python -m tts book.md \
   --model models/Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit \
   --voice Ryan --instruct "Voix posee, debit lent, ton neutre." \
   --lang french -o out/book.wav
@@ -100,7 +100,7 @@ python audiobook.py book.md \
 Describe timbre, age, gender, pace, and emotion in the target language.
 
 ```bash
-python audiobook.py book.md \
+python -m tts book.md \
   --model models/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit \
   --instruct "Voix feminine francaise de 40 ans, chaleureuse, debit lent, timbre grave." \
   --lang french -o out/book.wav
@@ -189,7 +189,7 @@ The check writes wav files and an optional JSON report to `out/eval/`. The curre
 
 ## Known limits
 
-- Diacritics matter. The model reads the literal spelling. An ASCII file ("mouille", "charge", "brule") is pronounced that way. `audiobook.py` warns when French text has zero diacritics.
+- Diacritics matter. The model reads the literal spelling. An ASCII file ("mouille", "charge", "brule") is pronounced that way. `python -m tts` warns when French text has zero diacritics.
 - This is not a realtime voice agent. Batch speed is about 2x faster than realtime, and first-token latency is seconds.
 - `mlx-audio` does not implement `speed` for this model. Adjust `--pause` only.
 - Long text is chunked, so prosody does not span chunk boundaries. Keep chunks sentence-aligned.

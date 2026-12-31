@@ -17,7 +17,7 @@ Read these files in order:
 
 Several constraints can break a run or a review.
 
-1. Keep the pure text helpers in `audiobook.py` free of MLX imports. MLX loads lazily inside `main()` and `load_reference()`.
+1. Keep the pure text helpers in `tts/text.py` free of MLX imports. MLX loads lazily inside `tts/cli.py` and `tts/synthesis.py`.
 2. Never pass `--temperature 0`: the model loops and emits minutes of audio.
 3. French text keeps real diacritics. The model reads the literal spelling.
 4. Do not commit models, generated audio, reference audio, or `.venv`. See `.gitignore`.

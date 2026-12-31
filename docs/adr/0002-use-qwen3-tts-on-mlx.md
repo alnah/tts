@@ -25,6 +25,6 @@ Use Qwen3-TTS 1.7B 12 Hz through MLX (`mlx-audio 0.6.5`) with local model weight
 
 ## Links
 
-- Design document: [audiobook-pipeline.md](../design/audiobook-pipeline.md)
+- Design document: [tts-pipeline.md](../design/tts-pipeline.md)
 - Specification: [spec.md](../spec.md)
 - Related ADRs: [ADR-0001](0001-record-architecture-decisions.md)
