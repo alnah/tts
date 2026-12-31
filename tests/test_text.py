@@ -231,7 +231,11 @@ def test_number_to_words_languages(n: int, lang: str, expected: str) -> None:
         (100, "english", "one hundredth"),
         (1, "spanish", "primero"),
         (5, "spanish", "quinto"),
+        (11, "spanish", "undécimo"),
+        (21, "spanish", "vigésimo primero"),
         (1, "portuguese", "primeiro"),
+        (11, "portuguese", "décimo primeiro"),
+        (21, "portuguese", "vigésimo primeiro"),
     ],
 )
 def test_ordinal_to_words_languages(n: int, lang: str, expected: str) -> None:
@@ -245,7 +249,12 @@ def test_ordinal_to_words_languages(n: int, lang: str, expected: str) -> None:
         ("El 21 de mayo, 3,5 kg", "spanish", "El veintiuno de mayo, tres coma cinco kg"),
         ("21 de maio, 3,5 kg", "portuguese", "vinte e um de maio, três vírgula cinco kg"),
         ("1º", "spanish", "primero"),
+        ("1.º", "spanish", "primero"),
+        ("11º", "spanish", "undécimo"),
         ("1º", "portuguese", "primeiro"),
+        ("1.º", "portuguese", "primeiro"),
+        ("11º", "portuguese", "décimo primeiro"),
+        ("100º", "spanish", "100º"),
     ],
 )
 def test_expand_spoken_forms_languages(source: str, lang: str, expected: str) -> None:

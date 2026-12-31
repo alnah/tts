@@ -33,7 +33,7 @@ POSTAL_RE = re.compile(r"(?<![\d.,])\d{5}(?![\d.,])")
 CEP_RE = re.compile(r"(?<!\d)\d{5}-\d{3}(?!\d)")
 DECIMAL_RE = re.compile(r"(?<!\d)(\d+),(\d+)(?!\d)")
 EN_DECIMAL_RE = re.compile(r"(?<!\d)(\d+)\.(\d+)(?!\d)")
-INTEGER_RE = re.compile(r"(?<![\d.,])\d+(?!\d|[.,]\d|[a-zA-Z\u00e0-\u00ff])")
+INTEGER_RE = re.compile(r"(?<![\d.,])\d+(?!\d|[.,]\d|[.,]?[\u00ba\u00aa]|[a-zA-Z\u00e0-\u00ff])")
 
 CLOSING_PUNCTUATION = "\"'\u00bb)]"
 ABBREVIATIONS = frozenset(
@@ -274,6 +274,37 @@ _ES_ORDINALS = {
     9: "noveno",
     10: "décimo",
 }
+_ES_ORDINAL_TEENS = {
+    11: "undécimo",
+    12: "duodécimo",
+    13: "decimotercero",
+    14: "decimocuarto",
+    15: "decimoquinto",
+    16: "decimosexto",
+    17: "decimoséptimo",
+    18: "decimoctavo",
+    19: "decimonoveno",
+}
+_ES_ORDINAL_TENS = {
+    20: "vigésimo",
+    30: "trigésimo",
+    40: "cuadragésimo",
+    50: "quincuagésimo",
+    60: "sexagésimo",
+    70: "septuagésimo",
+    80: "octogésimo",
+    90: "nonagésimo",
+}
+_PT_ORDINAL_TENS = {
+    20: "vigésimo",
+    30: "trigésimo",
+    40: "quadragésimo",
+    50: "quinquagésimo",
+    60: "sexagésimo",
+    70: "septuagésimo",
+    80: "octogésimo",
+    90: "nonagésimo",
+}
 _PT_ORDINALS = {
     1: "primeiro",
     2: "segundo",
@@ -483,8 +514,18 @@ def es_number(n: int) -> str:
 
 
 def es_ordinal(n: int) -> str | None:
-    """Spell a Spanish ordinal up to tenth."""
-    return _ES_ORDINALS.get(n)
+    """Spell a Spanish ordinal below one hundred."""
+    if n in _ES_ORDINALS:
+        return _ES_ORDINALS[n]
+    if n in _ES_ORDINAL_TEENS:
+        return _ES_ORDINAL_TEENS[n]
+    if n < 20 or n > 99:
+        return None
+    tens, unit = divmod(n, 10)
+    base = _ES_ORDINAL_TENS.get(tens * 10)
+    if base is None:
+        return None
+    return base if unit == 0 else f"{base} {_ES_ORDINALS[unit]}"
 
 
 def _pt_below_100(n: int) -> str:
@@ -530,8 +571,18 @@ def pt_number(n: int) -> str:
 
 
 def pt_ordinal(n: int) -> str | None:
-    """Spell a Portuguese ordinal up to tenth."""
-    return _PT_ORDINALS.get(n)
+    """Spell a Portuguese ordinal below one hundred."""
+    if n in _PT_ORDINALS:
+        return _PT_ORDINALS[n]
+    if 11 <= n <= 19:
+        return f"décimo {_PT_ORDINALS[n - 10]}"
+    if n < 20 or n > 99:
+        return None
+    tens, unit = divmod(n, 10)
+    base = _PT_ORDINAL_TENS.get(tens * 10)
+    if base is None:
+        return None
+    return base if unit == 0 else f"{base} {_PT_ORDINALS[unit]}"
 
 
 def number_to_words(n: int, lang: str = "french") -> str:
@@ -584,10 +635,10 @@ def say_phone(digits: str, lang: str = "french") -> str:
 
 def _ordinal_re(lang: str) -> re.Pattern[str]:
     if lang == "french":
-        return re.compile(r"\b(\d+)(?:er|re|e|eme|ème)\b", re.IGNORECASE)
+        return re.compile(r"\b(\d+)\.?(?:er|re|e|eme|ème)\b", re.IGNORECASE)
     if lang == "english":
         return re.compile(r"(?<!\w)(\d+)(?:st|nd|rd|th)(?!\w)", re.IGNORECASE)
-    return re.compile(r"(?<!\w)(\d+)(?:\u00ba|\u00aa|er)(?!\w)", re.IGNORECASE)
+    return re.compile(r"(?<!\w)(\d+)(?:\.?[\u00ba\u00aa]|er)(?!\w)", re.IGNORECASE)
 
 
 def expand_spoken_forms(text: str, lang: str = "french") -> str:
