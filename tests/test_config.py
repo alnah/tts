@@ -15,6 +15,11 @@ def test_coverage_threshold_is_configured() -> None:
     assert config["tool"]["coverage"]["report"].get("fail_under", 0) >= 85
 
 
+def test_doc_drift_pairs_include_text_module() -> None:
+    pairs = (ROOT / "scripts" / "doc-drift-pairs.txt").read_text(encoding="utf-8")
+    assert "tts/text.py docs/spec.md" in pairs
+
+
 def test_quality_gates_include_all_scripts() -> None:
     config = load_config()
     ruff_exclude = [str(item) for item in config["tool"]["ruff"]["exclude"]]

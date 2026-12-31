@@ -1,4 +1,5 @@
 # Pairs of code path and document path, one pair per line.
 # scripts/check.py reads this file when DOC_DRIFT_PAIRS is not set.
 tts/cli.py docs/spec.md
+tts/text.py docs/spec.md
 tts/synthesis.py docs/design/tts-pipeline.md
