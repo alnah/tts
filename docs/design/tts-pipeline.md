@@ -46,7 +46,7 @@ Normalise input, optionally expand spoken forms, and split text into sentence-al
 
 - `tts/cli.py`: CLI and synthesis loop.
 - `tts/text.py`: text normalisation, spoken forms, and chunk planning.
-- `tts/synthesis.py`: reference loading, chunk cache, token cap, and concatenation.
+- `tts/synthesis.py`: reference loading through the public `mlx_audio.utils.load_audio`, chunk cache, token cap, normalization, and concatenation.
 - `tests/test_text.py`, `tests/test_synthesis.py`, `tests/test_cli.py`: unit tests.
 - `docs/`: records and rules.
 - `samples/`: sample inputs.

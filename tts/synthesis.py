@@ -21,7 +21,7 @@ class EmptyAudioError(ValueError):
 def load_reference(path: str | None, sample_rate: int) -> Any:
     if not path:
         return None
-    from mlx_audio.tts.models.qwen3_tts.qwen3_tts import load_audio
+    from mlx_audio.utils import load_audio
 
     return load_audio(path, sample_rate=sample_rate)
 

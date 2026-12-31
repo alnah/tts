@@ -1,3 +1,5 @@
+import sys
+import types
 from pathlib import Path
 
 import numpy as np
@@ -5,6 +7,24 @@ import pytest
 import soundfile as sf
 
 from tts import synthesis
+
+
+def test_load_reference_uses_public_mlx_loader(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[str, int]] = []
+    sentinel = object()
+
+    def fake_load_audio(path: str, sample_rate: int) -> object:
+        calls.append((path, sample_rate))
+        return sentinel
+
+    package = types.ModuleType("mlx_audio")
+    utils = types.ModuleType("mlx_audio.utils")
+    utils.__dict__["load_audio"] = fake_load_audio
+    monkeypatch.setitem(sys.modules, "mlx_audio", package)
+    monkeypatch.setitem(sys.modules, "mlx_audio.utils", utils)
+    result = synthesis.load_reference("ref.wav", 24000)
+    assert result is sentinel
+    assert calls == [("ref.wav", 24000)]
 
 
 def test_chunk_token_cap() -> None:
