@@ -15,12 +15,14 @@
 - Resumable chunk cache.
 - Deterministic, tested text preprocessing.
 - Three modes: preset voice, voice design, and voice clone.
+- Four language profiles: French, English, Spanish, and Brazilian Portuguese.
 
 ## Non-goals
 
 - Realtime streaming.
 - Speed control.
 - Multi-voice or multi-language switching inside one run.
+- Translation between languages.
 
 ## Constraints
 
@@ -45,7 +47,7 @@ Normalise input, optionally expand spoken forms, and split text into sentence-al
 - `tts/cli.py`: CLI and synthesis loop.
 - `tts/text.py`: text normalisation, spoken forms, and chunk planning.
 - `tts/synthesis.py`: reference loading, chunk cache, token cap, and concatenation.
-- `tests/test_text.py`, `tests/test_synthesis.py`: unit tests.
+- `tests/test_text.py`, `tests/test_synthesis.py`, `tests/test_cli.py`: unit tests.
 - `docs/`: records and rules.
 - `samples/`: sample inputs.
 - `ref/`: local reference metadata and transcripts. Wav files stay untracked.
@@ -53,6 +55,7 @@ Normalise input, optionally expand spoken forms, and split text into sentence-al
 ## Interfaces and contracts
 
 - CLI flags: input path, `--model`, `--lang`, `--voice`, `--instruct`, `--ref-audio`, `--ref-text`, chunking and pause options, sampling overrides, cache options, `--say-numbers`, and `--dry-run`.
+- `--lang` accepts `auto`, `french`, `english`, `spanish`, `portuguese`, and aliases. `--say-numbers` requires an explicit language.
 - `--ref-audio` requires `--ref-text`. Temperature must be greater than zero.
 - `split_chunks(text, target, hard_max) -> list[(chunk_text, paragraph_break_before)]`.
 - `chunk_token_cap(chunk)` returns `max(128, int(len(chunk) * 2.2) + 64)` unless `--max-tokens` overrides it.
@@ -68,12 +71,12 @@ Tests call pure functions with fixed strings. Synthesis tests use a fake generat
 
 - Degenerate loops: mitigated by the per-chunk token cap and duration warning.
 - Misread emails and raw phone formats: mitigated by `--say-numbers` and documented limits.
-- Missing diacritics mangle French: the tool warns on ASCII French text.
+- Missing diacritics mangle French, Spanish, and Portuguese: the tool warns on ASCII text in those languages.
 - Chunk-boundary prosody: keep chunks sentence-aligned.
 
 ## Validation
 
-- `scripts/check.py` with unit tests for numbers, ordinals, spoken forms, normalisation, diacritics warning, and chunk splitting.
+- `scripts/check.py` with unit tests for numbers, ordinals, spoken forms, language selection, normalisation, diacritics warning, and chunk splitting across the four language profiles.
 - Manual synthesis check with `--dry-run` and a small sample.
 
 ## Links

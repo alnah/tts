@@ -21,8 +21,8 @@ def load_reference(path: str | None, sample_rate: int) -> Any:
 def chunk_token_cap(chunk: str) -> int:
     """Maximum codec tokens for one chunk.
 
-    Codec runs at 12.5 tokens/s and French speech is ~13 chars/s, so a chunk
-    needs roughly len(chunk) tokens. Cap at 2.2x plus margin: prevents the
+    Codec runs at 12.5 tokens/s and speech is roughly 13 to 15 chars/s,
+    so a chunk needs roughly len(chunk) tokens. Cap at 2.2x plus margin: prevents the
     degenerate loops that emit minutes of audio from one sentence.
     """
     return max(128, int(len(chunk) * 2.2) + 64)

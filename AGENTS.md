@@ -4,7 +4,7 @@ Read this file before your first edit.
 
 ## Project context
 
-This repository contains a local French text to speech tool for Apple Silicon. Read the user request, the feature specification, the ADRs, and the tests as the source of truth. Do not rely on comments alone.
+This repository contains a local text to speech tool for Apple Silicon. It supports French, English, Spanish, and Brazilian Portuguese. Read the user request, the feature specification, the ADRs, and the tests as the source of truth. Do not rely on comments alone.
 
 Read these files in order:
 
@@ -19,7 +19,7 @@ Several constraints can break a run or a review.
 
 1. Keep the pure text helpers in `tts/text.py` free of MLX imports. MLX loads lazily inside `tts/cli.py` and `tts/synthesis.py`.
 2. Never pass `--temperature 0`: the model loops and emits minutes of audio.
-3. French text keeps real diacritics. The model reads the literal spelling.
+3. French, Spanish, and Portuguese text keeps real diacritics. The model reads the literal spelling.
 4. Do not commit models, generated audio, reference audio, or `.venv`. See `.gitignore`.
 5. The chunk cache lives in `<output>.parts/`. Delete one file to regenerate only that chunk.
 6. Reference audio needs consent and rights. Do not add a new reference without confirmation.

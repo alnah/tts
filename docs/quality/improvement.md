@@ -19,7 +19,7 @@ Refactors can silently change behaviour. Optimizations can add complexity withou
 Measure before you change the code.
 
 1. Define the bottleneck in a number: RTF, peak memory, load time, or wall time.
-2. Profile or benchmark the path with a fixed French sample.
+2. Profile or benchmark the path with a fixed sample in each target language.
 3. Change the algorithm or the architecture first.
 4. Measure again on the same machine and sample.
 

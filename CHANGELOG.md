@@ -12,6 +12,7 @@ The `Unreleased` section lists changes that are ready but not tagged yet. Start 
 
 #### Added
 
+- Support French, English, Spanish, and Brazilian Portuguese in the text layer and CLI: language aliases, language-specific numbers, ordinals, decimals, emails, digits, and diacritics warnings.
 - Tooling chain: format check mode, repository checks, Dependabot `uv` updates, strict pytest with branch coverage, pre-commit hooks, vulture, validate-pyproject, actionlint, and golden spoken-form evaluation with optional ASR.
 - Chunk synthesis helpers cover generation, cache hit, overwrite, empty audio, and pause concatenation through a fake generator.
 - Project-keel layout: docs, ADRs, design and architecture records, quality guides, operations runbook, agent skills, and gates.

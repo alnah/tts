@@ -1,4 +1,4 @@
-# ADR-0002: Use Qwen3-TTS on MLX for local French TTS
+# ADR-0002: Use Qwen3-TTS on MLX for local multilingual TTS
 
 | Field | Value |
 | --- | --- |
@@ -6,7 +6,7 @@
 | Date | 2026-12-30 |
 | Deciders | alnah |
 
-The project needs local French text to speech and voice cloning on an Apple M5 with 32 GB of unified memory. Cloud endpoints add per-character cost and send manuscript text to a third party. The machine has no CUDA.
+The project needs local text to speech and voice cloning in French, English, Spanish, and Brazilian Portuguese on an Apple M5 with 32 GB of unified memory. Cloud endpoints add per-character cost and send manuscript text to a third party. The machine has no CUDA.
 
 | Alternative | Benefits | Drawbacks | Reason rejected |
 | --- | --- | --- | --- |

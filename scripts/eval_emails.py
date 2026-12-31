@@ -14,7 +14,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tts.synthesis import chunk_token_cap, load_reference  # noqa: E402
-from tts.text import expand_spoken_forms  # noqa: E402
+from tts.text import expand_spoken_forms, normalize_language  # noqa: E402
 
 DEFAULT_DATASET = ROOT / "evals" / "emails.jsonl"
 
@@ -48,10 +48,10 @@ def missing_terms(transcript: str, required_terms: list[str]) -> list[str]:
     return [term for term in required_terms if normalize_transcript(term) not in normalized]
 
 
-def run_text(cases: list[dict[str, Any]]) -> dict[str, Any]:
+def run_text(cases: list[dict[str, Any]], lang: str = "french") -> dict[str, Any]:
     results = []
     for case in cases:
-        spoken = expand_spoken_forms(case["input"])
+        spoken = expand_spoken_forms(case["input"], lang)
         passed = spoken == case["expected_spoken"]
         results.append(
             {
@@ -75,6 +75,7 @@ def run_audio(
     ref_text: str,
     asr_model: str,
     output_dir: Path,
+    lang: str = "french",
 ) -> dict[str, Any]:
     import numpy as np
     import soundfile as sf
@@ -88,7 +89,7 @@ def run_audio(
     output_dir.mkdir(parents=True, exist_ok=True)
     results = []
     for case in cases:
-        spoken = expand_spoken_forms(case["input"])
+        spoken = expand_spoken_forms(case["input"], lang)
         results_gen = list(
             tts_generate(
                 tts,
@@ -96,6 +97,7 @@ def run_audio(
                 ref,
                 ref_text,
                 chunk_token_cap(spoken),
+                lang,
             )
         )
         pieces = [np.asarray(item.audio, dtype=np.float32).reshape(-1) for item in results_gen]
@@ -121,12 +123,12 @@ def run_audio(
     return {"mode": "audio", "passed": passed_count, "total": len(results), "results": results}
 
 
-def tts_generate(tts: Any, spoken: str, ref: Any, ref_text: str, max_tokens: int) -> Any:
+def tts_generate(tts: Any, spoken: str, ref: Any, ref_text: str, max_tokens: int, lang: str = "french") -> Any:
     return tts.generate(
         text=spoken,
         voice=None,
         instruct=None,
-        lang_code="french",
+        lang_code=lang,
         ref_audio=ref,
         ref_text=ref_text if ref is not None else None,
         temperature=None,
@@ -137,6 +139,7 @@ def tts_generate(tts: Any, spoken: str, ref: Any, ref_text: str, max_tokens: int
 def main() -> int:
     parser = argparse.ArgumentParser(description="Golden evaluation for spoken forms and emails.")
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
+    parser.add_argument("--lang", default="french", help="Spoken-form language (default: french).")
     parser.add_argument("--audio", action="store_true", help="Also synthesize and transcribe with ASR.")
     parser.add_argument("--model", default="models/Qwen3-TTS-12Hz-1.7B-Base-8bit")
     parser.add_argument("--ref-audio", type=Path, default=ROOT / "ref" / "marius_ref.wav")
@@ -155,7 +158,8 @@ def main() -> int:
         print("error: empty dataset", file=sys.stderr)
         return 1
 
-    report = run_text(cases)
+    lang = normalize_language(args.lang)
+    report = run_text(cases, lang)
     text_threshold = 1.0
     text_score = report["passed"] / report["total"]
     print(f"text score: {report['passed']}/{report['total']} = {text_score:.2f}")
@@ -176,6 +180,7 @@ def main() -> int:
             ref_text,
             args.asr_model,
             args.output_dir,
+            lang,
         )
         threshold = args.threshold if args.threshold is not None else 0.6
         audio_score = audio_report["passed"] / audio_report["total"]

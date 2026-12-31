@@ -42,7 +42,7 @@ Test the public boundary with these cases when they apply:
 - empty input
 - malformed input
 - phone, postal code, email, and decimal forms
-- accented and ASCII French text
+- accented and ASCII French, Spanish, and Portuguese text
 - paragraph breaks and chunk hard limits
 
 ## Fakes and fixtures

@@ -116,3 +116,104 @@ def test_split_chunks_hard_max() -> None:
     long_sentence = "mot " * 50 + "."
     chunks = tts_text.split_chunks(long_sentence, target=50, hard_max=60)
     assert all(len(chunk) <= 60 for chunk, _ in chunks)
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("fr", "french"),
+        ("fr-FR", "french"),
+        ("en", "english"),
+        ("es", "spanish"),
+        ("pt-br", "portuguese"),
+        ("pt_BR", "portuguese"),
+        ("auto", "auto"),
+    ],
+)
+def test_normalize_language_aliases(raw: str, expected: str) -> None:
+    assert tts_text.normalize_language(raw) == expected
+
+
+def test_normalize_language_rejects_unknown() -> None:
+    with pytest.raises(ValueError, match="unsupported language"):
+        tts_text.normalize_language("german")
+
+
+@pytest.mark.parametrize(
+    ("n", "lang", "expected"),
+    [
+        (21, "english", "twenty-one"),
+        (101, "english", "one hundred one"),
+        (1000, "english", "one thousand"),
+        (1_000_000, "english", "one million"),
+        (21, "spanish", "veintiuno"),
+        (31, "spanish", "treinta y uno"),
+        (101, "spanish", "ciento uno"),
+        (1_000_000, "spanish", "un millón"),
+        (21, "portuguese", "vinte e um"),
+        (101, "portuguese", "cento e um"),
+        (1001, "portuguese", "mil e um"),
+        (1_000_000, "portuguese", "um milhão"),
+    ],
+)
+def test_number_to_words_languages(n: int, lang: str, expected: str) -> None:
+    assert tts_text.number_to_words(n, lang) == expected
+
+
+@pytest.mark.parametrize(
+    ("n", "lang", "expected"),
+    [
+        (1, "english", "first"),
+        (21, "english", "twenty-first"),
+        (100, "english", "one hundredth"),
+        (1, "spanish", "primero"),
+        (5, "spanish", "quinto"),
+        (1, "portuguese", "primeiro"),
+    ],
+)
+def test_ordinal_to_words_languages(n: int, lang: str, expected: str) -> None:
+    assert tts_text.ordinal_to_words(n, lang) == expected
+
+
+@pytest.mark.parametrize(
+    ("source", "lang", "expected"),
+    [
+        ("21st and 3.5", "english", "twenty-first and three point five"),
+        ("El 21 de mayo, 3,5 kg", "spanish", "El veintiuno de mayo, tres coma cinco kg"),
+        ("21 de maio, 3,5 kg", "portuguese", "vinte e um de maio, três vírgula cinco kg"),
+        ("1º", "spanish", "primero"),
+        ("1º", "portuguese", "primeiro"),
+    ],
+)
+def test_expand_spoken_forms_languages(source: str, lang: str, expected: str) -> None:
+    assert tts_text.expand_spoken_forms(source, lang) == expected
+
+
+def test_say_digits_languages() -> None:
+    assert tts_text.say_digits("07", "english") == "zero seven"
+    assert tts_text.say_digits("07", "spanish") == "cero siete"
+    assert tts_text.say_digits("07", "portuguese") == "zero sete"
+
+
+def test_accent_warning_language_specific() -> None:
+    english = "the and of to in for with on at by from " * 10
+    assert tts_text.accent_warning(english, "english") is None
+    spanish = "el la los las de del que y en un una por para con no " * 6
+    assert tts_text.accent_warning(spanish, "spanish") is not None
+    assert tts_text.accent_warning(spanish + "ñ", "spanish") is None
+    portuguese = "o a os as de do da dos das que e em no na um uma para com nao " * 6
+    assert tts_text.accent_warning(portuguese, "portuguese") is not None
+    assert tts_text.accent_warning(portuguese + "ã", "portuguese") is None
+
+
+@pytest.mark.parametrize(
+    ("source", "lang", "expected"),
+    [
+        ("+1 555 123 4567", "english", "plus one five five five one two three four five six seven"),
+        ("+34 612 345 678", "spanish", "más tres cuatro seis uno dos tres cuatro cinco seis siete ocho"),
+        ("+55 11 91234-5678", "portuguese", "mais cinco cinco um um nove um dois três quatro cinco seis sete oito"),
+        ("12345-678", "portuguese", "um dois três quatro cinco seis sete oito"),
+    ],
+)
+def test_expand_spoken_forms_phone_and_postal(source: str, lang: str, expected: str) -> None:
+    assert tts_text.expand_spoken_forms(source, lang) == expected

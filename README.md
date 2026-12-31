@@ -1,6 +1,6 @@
-# Local French text to speech on Apple Silicon
+# Local text to speech on Apple Silicon
 
-This repository runs local French text to speech and voice cloning with Qwen3-TTS 1.7B on MLX (`mlx-audio 0.6.5`). One operator uses it on an Apple M5 with 32 GB of memory. The workflow turns Markdown or text files into wav files, uses no CUDA, and calls no cloud service.
+This repository runs local text to speech and voice cloning in French, English, Spanish, and Brazilian Portuguese with Qwen3-TTS 1.7B on MLX (`mlx-audio 0.6.5`). One operator uses it on an Apple M5 with 32 GB of memory. The workflow turns Markdown or text files into wav files, uses no CUDA, and calls no cloud service.
 
 Read [AGENTS.md](AGENTS.md) before you edit. Read [docs/README.md](docs/README.md) for the documentation map.
 
@@ -38,11 +38,11 @@ The project targets batch audiobook generation. It supports three modes: preset 
 
 The model weights use Apache-2.0. Output is 24 kHz mono. Each 8-bit model uses about 2.9 GB, and the bf16 model uses 4.2 GB.
 
-Cloud TTS costs money per character. It sends the manuscript to a third party. It also gives little control over French pronunciation and voice identity.
+Cloud TTS costs money per character. It sends the manuscript to a third party. It also gives little control over pronunciation and voice identity.
 
 Local models exist. Long-form generation still needs chunking, resumable caching, pause management, and guards against degenerate loops. Synthesis must run on the local Apple Silicon GPU through MLX. The machine has no CUDA.
 
-The workflow also needs a clear text layer. French diacritics change meaning. Numbers, phone numbers, postal codes, emails, and decimals need spoken forms when the output must be read aloud.
+The workflow also needs a clear text layer. Diacritics change meaning in French, Spanish, and Portuguese. Numbers, phone numbers, postal codes, emails, and decimals need spoken forms when the output must be read aloud.
 
 ## Install and use
 
@@ -53,6 +53,19 @@ cd ~/workspace/tts && uv sync --group dev --extra tts && source .venv/scripts/ac
 ```
 
 `--extra tts` installs `mlx-audio`, which runs only on Apple Silicon. `scripts/check.py` runs every gate.
+
+### Languages
+
+Supported codes:
+
+| Language | `--lang` | Aliases |
+| --- | --- | --- |
+| French | `french` | `fr`, `fr-FR` |
+| English | `english` | `en`, `en-US`, `en-GB` |
+| Spanish | `spanish` | `es`, `es-ES`, `es-MX` |
+| Brazilian Portuguese | `portuguese` | `pt`, `pt-br`, `pt_BR` |
+
+Qwen3 uses `portuguese` as the model code. Put "Brazilian Portuguese" in `--instruct` or clone a Brazilian reference to set the accent. The default `--lang auto` lets the model detect the language. `--say-numbers` requires an explicit language and spells numbers, ordinals, decimals, emails, phone numbers, and postal codes in that language.
 
 ### Clone a voice with Base
 
@@ -110,7 +123,7 @@ Then reuse the voice as a clone reference for consistency across books.
 
 ### Options
 
-- `--say-numbers` rewrites emails, phone numbers, postal codes, decimals, and integers into spoken French before synthesis. See the pronunciation section below.
+- `--say-numbers` rewrites emails, phone numbers, postal codes, decimals, ordinals, and integers in the selected language before synthesis. It requires an explicit `--lang`. See the pronunciation section below.
 - `--temperature` defaults to 0.9. Never pass 0: the model loops and emits minutes of audio.
 - `--max-tokens` defaults to a per-chunk cap (2.2x chunk length). This stops runaway loops.
 - `--chunk-chars 320` sets the target chunk size. `--hard-max 600` sets the hard cap.
@@ -167,7 +180,7 @@ Tests used the Marius clone, bf16, isolated sentences, and transcription with pa
 | `meeting`, `deadline`, `benchmark`, `open source`, `feedback`, `pipeline`, `newsletter` | English pronunciation, no spelling | correct |
 | `12 rue des Lilas` | douze rue des Lilas | correct |
 
-`--say-numbers` applies the safe rewrites: spaced phone pairs, digit-by-digit postal codes, `+33` to "plus trente-trois", `1er` to "premier", decimals to "virgule", and emails to "point / arobase". Run `--dry-run` first to check the result. The option changes the text, not just the audio.
+`--say-numbers` applies the safe rewrites for the selected language: phone digits or pairs, digit-by-digit postal codes, ordinals, decimals, and emails with local words for dot, at-sign, low line, and dash. For French it also maps `+33` to "plus trente-trois" and `1er` to "premier". Run `--dry-run` first to check the result. The option changes the text, not just the audio.
 
 Emails remain the weak spot. The model reads the spelled form, but no ASR here confirms that "arobase" lands cleanly. When an address matters, read it in prose instead of reading an email.
 
@@ -189,7 +202,7 @@ The check writes wav files and an optional JSON report to `out/eval/`. The curre
 
 ## Known limits
 
-- Diacritics matter. The model reads the literal spelling. An ASCII file ("mouille", "charge", "brule") is pronounced that way. `python -m tts` warns when French text has zero diacritics.
+- Diacritics matter. The model reads the literal spelling. An ASCII file ("mouille", "charge", "brule") is pronounced that way. `python -m tts` warns when French, Spanish, or Portuguese text has zero diacritics.
 - This is not a realtime voice agent. Batch speed is about 2x faster than realtime, and first-token latency is seconds.
 - `mlx-audio` does not implement `speed` for this model. Adjust `--pause` only.
 - Long text is chunked, so prosody does not span chunk boundaries. Keep chunks sentence-aligned.

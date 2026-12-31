@@ -1,4 +1,4 @@
-"""Text normalisation, spoken forms, and chunk planning for French TTS."""
+"""Text normalisation, spoken forms, and chunk planning for Qwen3-TTS."""
 
 from __future__ import annotations
 
@@ -12,12 +12,63 @@ FRENCH_WORDS_RE = re.compile(
     r"\b(?:le|la|les|de|des|du|et|est|un|une|dans|pour|que|qui|pas|avec|sur|au|aux|ce|cette|il|elle)\b",
     re.IGNORECASE,
 )
+SPANISH_WORDS_RE = re.compile(
+    r"\b(?:el|la|los|las|de|del|que|y|en|un|una|por|para|con|no|se|su|sus|al|lo|como|mas|pero|es|son)\b",
+    re.IGNORECASE,
+)
+PORTUGUESE_WORDS_RE = re.compile(
+    r"\b(?:o|a|os|as|de|do|da|dos|das|que|e|em|no|na|um|uma|para|com|nao|por|seu|sua|mais|mas|como|ao)\b",
+    re.IGNORECASE,
+)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?:\+33|0033|0)[\s.-]?\d(?:[\s.-]?\d){8}\b")
+EN_PHONE_RE = re.compile(r"(?<!\w)(?:\+1[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}\b")
+ES_PHONE_RE = re.compile(r"(?<!\w)(?:\+34[\s.-]?)?(?:\d{3}[\s.-]?){2}\d{3}\b")
+PT_PHONE_RE = re.compile(r"(?<!\w)(?:\+55[\s.-]?)?(?:\(\d{2}\)|\d{2})[\s.-]?9?\d{4}[\s.-]?\d{4}\b")
 POSTAL_RE = re.compile(r"(?<![\d.,])\d{5}(?![\d.,])")
-ORDINAL_RE = re.compile(r"\b(\d+)(?:er|re|e|eme|ème)\b", re.IGNORECASE)
+CEP_RE = re.compile(r"(?<!\d)\d{5}-\d{3}(?!\d)")
 DECIMAL_RE = re.compile(r"(?<!\d)(\d+),(\d+)(?!\d)")
+EN_DECIMAL_RE = re.compile(r"(?<!\d)(\d+)\.(\d+)(?!\d)")
 INTEGER_RE = re.compile(r"(?<![\d.,])\d+(?!\d|[.,]\d|[a-zA-Z\u00e0-\u00ff])")
+
+SUPPORTED_LANGUAGES = ("french", "english", "spanish", "portuguese")
+LANGUAGE_ALIASES = {
+    "fr": "french",
+    "fra": "french",
+    "français": "french",
+    "en": "english",
+    "eng": "english",
+    "es": "spanish",
+    "spa": "spanish",
+    "pt": "portuguese",
+    "por": "portuguese",
+    "pt-br": "portuguese",
+    "pt_br": "portuguese",
+    "portuguese-br": "portuguese",
+    "brazilian-portuguese": "portuguese",
+}
+
+
+def normalize_language(lang: str) -> str:
+    """Validate a language name and map common aliases to model codes."""
+    value = lang.strip().lower().replace("_", "-")
+    if value == "auto":
+        return value
+    value = LANGUAGE_ALIASES.get(value, value)
+    if value not in SUPPORTED_LANGUAGES:
+        value = LANGUAGE_ALIASES.get(value.split("-")[0], value)
+    if value not in SUPPORTED_LANGUAGES:
+        allowed = ", ".join(SUPPORTED_LANGUAGES)
+        raise ValueError(f"unsupported language: {lang!r}; use auto, {allowed}, or a known alias")
+    return value
+
+
+def _language(lang: str) -> str:
+    code = normalize_language(lang)
+    if code == "auto":
+        raise ValueError("an explicit language is required for spoken forms")
+    return code
+
 
 _UNITS = [
     "zéro",
@@ -43,6 +94,159 @@ _UNITS = [
 ]
 _TENS = {20: "vingt", 30: "trente", 40: "quarante", 50: "cinquante", 60: "soixante"}
 
+_DIGITS = {
+    "french": _UNITS[:10],
+    "english": ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"],
+    "spanish": ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"],
+    "portuguese": ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove"],
+}
+
+_EN_UNITS = [
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
+]
+_EN_TENS = {
+    20: "twenty",
+    30: "thirty",
+    40: "forty",
+    50: "fifty",
+    60: "sixty",
+    70: "seventy",
+    80: "eighty",
+    90: "ninety",
+}
+_ES_UNITS = [
+    "cero",
+    "uno",
+    "dos",
+    "tres",
+    "cuatro",
+    "cinco",
+    "seis",
+    "siete",
+    "ocho",
+    "nueve",
+    "diez",
+    "once",
+    "doce",
+    "trece",
+    "catorce",
+    "quince",
+    "dieciséis",
+    "diecisiete",
+    "dieciocho",
+    "diecinueve",
+]
+_ES_TWENTIES = {
+    20: "veinte",
+    21: "veintiuno",
+    22: "veintidós",
+    23: "veintitrés",
+    24: "veinticuatro",
+    25: "veinticinco",
+    26: "veintiséis",
+    27: "veintisiete",
+    28: "veintiocho",
+    29: "veintinueve",
+}
+_ES_TENS = {30: "treinta", 40: "cuarenta", 50: "cincuenta", 60: "sesenta", 70: "setenta", 80: "ochenta", 90: "noventa"}
+_ES_HUNDREDS = {
+    100: "cien",
+    200: "doscientos",
+    300: "trescientos",
+    400: "cuatrocientos",
+    500: "quinientos",
+    600: "seiscientos",
+    700: "setecientos",
+    800: "ochocientos",
+    900: "novecientos",
+}
+_PT_UNITS = [
+    "zero",
+    "um",
+    "dois",
+    "três",
+    "quatro",
+    "cinco",
+    "seis",
+    "sete",
+    "oito",
+    "nove",
+    "dez",
+    "onze",
+    "doze",
+    "treze",
+    "quatorze",
+    "quinze",
+    "dezesseis",
+    "dezessete",
+    "dezoito",
+    "dezenove",
+]
+_PT_TENS = {
+    20: "vinte",
+    30: "trinta",
+    40: "quarenta",
+    50: "cinquenta",
+    60: "sessenta",
+    70: "setenta",
+    80: "oitenta",
+    90: "noventa",
+}
+_PT_HUNDREDS = {
+    100: "cem",
+    200: "duzentos",
+    300: "trezentos",
+    400: "quatrocentos",
+    500: "quinhentos",
+    600: "seiscentos",
+    700: "setecentos",
+    800: "oitocentos",
+    900: "novecentos",
+}
+_ES_ORDINALS = {
+    1: "primero",
+    2: "segundo",
+    3: "tercero",
+    4: "cuarto",
+    5: "quinto",
+    6: "sexto",
+    7: "séptimo",
+    8: "octavo",
+    9: "noveno",
+    10: "décimo",
+}
+_PT_ORDINALS = {
+    1: "primeiro",
+    2: "segundo",
+    3: "terceiro",
+    4: "quarto",
+    5: "quinto",
+    6: "sexto",
+    7: "sétimo",
+    8: "oitavo",
+    9: "nono",
+    10: "décimo",
+}
+
 
 def _fr_below_100(n: int) -> str:
     if n < 20:
@@ -59,7 +263,7 @@ def _fr_below_100(n: int) -> str:
         rest = n - 60
         if rest == 11:
             return "soixante et onze"
-        return f"soixante-{_fr_below_100(rest) if rest < 20 else _fr_below_100(rest)}"
+        return f"soixante-{_fr_below_100(rest)}"
     rest = n - 80
     if rest == 0:
         return "quatre-vingts"
@@ -118,15 +322,193 @@ def fr_ordinal(n: int) -> str:
     return f"{words}ième"
 
 
-def say_digits(digits: str) -> str:
-    """Read digits one by one, as for postal codes."""
-    return " ".join(_UNITS[int(d)] for d in digits if d.isdigit())
+def _en_below_100(n: int) -> str:
+    if n < 20:
+        return _EN_UNITS[n]
+    tens, unit = divmod(n, 10)
+    base = _EN_TENS[tens * 10]
+    return base if unit == 0 else f"{base}-{_EN_UNITS[unit]}"
 
 
-def say_phone(digits: str) -> str:
-    """Read a phone number in pairs: 06 12 34 56 78 -> zéro six, douze, ..."""
+def _en_below_1000(n: int) -> str:
+    hundreds, rest = divmod(n, 100)
+    parts = []
+    if hundreds:
+        parts.append(f"{_EN_UNITS[hundreds]} hundred")
+    if rest:
+        parts.append(_en_below_100(rest))
+    return " ".join(parts)
+
+
+def en_number(n: int) -> str:
+    """Spell an integer in English."""
+    if n < 0:
+        return f"minus {en_number(-n)}"
+    if n == 0:
+        return "zero"
+    if n < 1000:
+        return _en_below_1000(n)
+    for value, label in ((1_000_000_000, "billion"), (1_000_000, "million"), (1000, "thousand")):
+        if n >= value:
+            count, rest = divmod(n, value)
+            head = f"{en_number(count)} {label}"
+            tail = f" {en_number(rest)}" if rest else ""
+            return f"{head}{tail}"
+    return _en_below_1000(n)
+
+
+def en_ordinal(n: int) -> str:
+    """Spell an ordinal in English: 1 -> first, 21 -> twenty-first."""
+    if n <= 0:
+        return en_number(n)
+    words = en_number(n)
+    parts = re.split(r"(\s+|-)", words)
+    for index in range(len(parts) - 1, -1, -1):
+        token = parts[index]
+        if not token or not token.isalpha():
+            continue
+        irregular = {
+            "one": "first",
+            "two": "second",
+            "three": "third",
+            "five": "fifth",
+            "eight": "eighth",
+            "nine": "ninth",
+            "twelve": "twelfth",
+        }
+        if token in irregular:
+            parts[index] = irregular[token]
+        elif token.endswith("y"):
+            parts[index] = f"{token[:-1]}ieth"
+        else:
+            parts[index] = f"{token}th"
+        break
+    return "".join(parts)
+
+
+def _es_below_100(n: int) -> str:
+    if n < 20:
+        return _ES_UNITS[n]
+    if n in _ES_TWENTIES:
+        return _ES_TWENTIES[n]
+    tens, unit = divmod(n, 10)
+    base = _ES_TENS[tens * 10]
+    return base if unit == 0 else f"{base} y {_ES_UNITS[unit]}"
+
+
+def _es_below_1000(n: int) -> str:
+    hundreds, rest = divmod(n, 100)
+    if hundreds == 0:
+        return _es_below_100(rest)
+    if hundreds == 1 and rest == 0:
+        return "cien"
+    prefix = "ciento" if hundreds == 1 else _ES_HUNDREDS[hundreds * 100]
+    return prefix if rest == 0 else f"{prefix} {_es_below_100(rest)}"
+
+
+def es_number(n: int) -> str:
+    """Spell an integer in Spanish."""
+    if n < 0:
+        return f"menos {es_number(-n)}"
+    if n == 0:
+        return "cero"
+    if n < 1000:
+        return _es_below_1000(n)
+    if n >= 1_000_000:
+        count, rest = divmod(n, 1_000_000)
+        head = "un millón" if count == 1 else f"{es_number(count)} millones"
+        return head if rest == 0 else f"{head} {es_number(rest)}"
+    count, rest = divmod(n, 1000)
+    head = "mil" if count == 1 else f"{es_number(count)} mil"
+    return head if rest == 0 else f"{head} {es_number(rest)}"
+
+
+def es_ordinal(n: int) -> str | None:
+    """Spell a Spanish ordinal up to tenth."""
+    return _ES_ORDINALS.get(n)
+
+
+def _pt_below_100(n: int) -> str:
+    if n < 20:
+        return _PT_UNITS[n]
+    tens, unit = divmod(n, 10)
+    base = _PT_TENS[tens * 10]
+    return base if unit == 0 else f"{base} e {_PT_UNITS[unit]}"
+
+
+def _pt_below_1000(n: int) -> str:
+    hundreds, rest = divmod(n, 100)
+    if hundreds == 0:
+        return _pt_below_100(rest)
+    if hundreds == 1 and rest == 0:
+        return "cem"
+    prefix = "cento" if hundreds == 1 else _PT_HUNDREDS[hundreds * 100]
+    return prefix if rest == 0 else f"{prefix} e {_pt_below_100(rest)}"
+
+
+def pt_number(n: int) -> str:
+    """Spell an integer in Brazilian Portuguese."""
+    if n < 0:
+        return f"menos {pt_number(-n)}"
+    if n == 0:
+        return "zero"
+    if n < 1000:
+        return _pt_below_1000(n)
+    if n >= 1_000_000:
+        count, rest = divmod(n, 1_000_000)
+        head = "um milhão" if count == 1 else f"{pt_number(count)} milhões"
+        return head if rest == 0 else f"{head} {pt_number(rest)}"
+    count, rest = divmod(n, 1000)
+    head = "mil" if count == 1 else f"{pt_number(count)} mil"
+    if rest == 0:
+        return head
+    joiner = " e " if rest < 100 or rest % 100 == 0 else " "
+    return f"{head}{joiner}{pt_number(rest)}"
+
+
+def pt_ordinal(n: int) -> str | None:
+    """Spell a Portuguese ordinal up to tenth."""
+    return _PT_ORDINALS.get(n)
+
+
+def number_to_words(n: int, lang: str = "french") -> str:
+    """Spell an integer in one of the supported languages."""
+    code = _language(lang)
+    if code == "french":
+        return fr_number(n)
+    if code == "english":
+        return en_number(n)
+    if code == "spanish":
+        return es_number(n)
+    return pt_number(n)
+
+
+def ordinal_to_words(n: int, lang: str = "french") -> str | None:
+    """Spell an ordinal in one of the supported languages."""
+    code = _language(lang)
+    if code == "french":
+        return fr_ordinal(n)
+    if code == "english":
+        return en_ordinal(n)
+    if code == "spanish":
+        return es_ordinal(n)
+    return pt_ordinal(n)
+
+
+def say_digits(digits: str, lang: str = "french") -> str:
+    """Read digits one by one, as for postal codes or phone numbers."""
+    code = _language(lang)
+    words = _DIGITS[code]
+    return " ".join(words[int(d)] for d in digits if d.isdigit())
+
+
+def say_phone(digits: str, lang: str = "french") -> str:
+    """Read a phone number in the selected language."""
+    code = _language(lang)
+    if code != "french":
+        return say_digits(digits, code)
     if len(digits) < 8:
-        return say_digits(digits)
+        return say_digits(digits, code)
     lead = ""
     if len(digits) % 2:
         lead, digits = _UNITS[int(digits[0])], digits[1:]
@@ -137,48 +519,106 @@ def say_phone(digits: str) -> str:
     return ", ".join(spoken)
 
 
-def expand_spoken_forms(text: str) -> str:
-    """Rewrite emails, phone numbers and integers into spoken French.
+def _ordinal_re(lang: str) -> re.Pattern[str]:
+    if lang == "french":
+        return re.compile(r"\b(\d+)(?:er|re|e|eme|ème)\b", re.IGNORECASE)
+    if lang == "english":
+        return re.compile(r"(?<!\w)(\d+)(?:st|nd|rd|th)(?!\w)", re.IGNORECASE)
+    return re.compile(r"(?<!\w)(\d+)(?:\u00ba|\u00aa|er)(?!\w)", re.IGNORECASE)
 
-    Qwen3-TTS reads raw punctuation inconsistently: "marius.dupont@example.com"
-    loses the at-sign, "+33" becomes the literal word "plus". Spelling things
-    out is the reliable path.
-    """
+
+def expand_spoken_forms(text: str, lang: str = "french") -> str:
+    """Rewrite emails, phones, numbers, and ordinals into spoken words."""
+    code = _language(lang)
+    words = {
+        "french": {
+            "dot": "point",
+            "at": "arobase",
+            "underscore": "tiret bas",
+            "dash": "tiret",
+            "decimal": "virgule",
+            "plus": "plus",
+        },
+        "english": {
+            "dot": "dot",
+            "at": "at",
+            "underscore": "underscore",
+            "dash": "hyphen",
+            "decimal": "point",
+            "plus": "plus",
+        },
+        "spanish": {
+            "dot": "punto",
+            "at": "arroba",
+            "underscore": "guion bajo",
+            "dash": "guion",
+            "decimal": "coma",
+            "plus": "más",
+        },
+        "portuguese": {
+            "dot": "ponto",
+            "at": "arroba",
+            "underscore": "sublinhado",
+            "dash": "hífen",
+            "decimal": "vírgula",
+            "plus": "mais",
+        },
+    }[code]
 
     def email(match: re.Match[str]) -> str:
         local, _, domain = match.group(0).partition("@")
-        local = local.replace(".", " point ").replace("_", " tiret bas ").replace("-", " tiret ")
-        domain = domain.replace(".", " point ").replace("-", " tiret ")
-        return f"{local} arobase {domain}"
+        local = (
+            local.replace(".", f" {words['dot']} ")
+            .replace("_", f" {words['underscore']} ")
+            .replace("-", f" {words['dash']} ")
+        )
+        domain = domain.replace(".", f" {words['dot']} ").replace("-", f" {words['dash']} ")
+        return f"{local} {words['at']} {domain}"
 
     def phone(match: re.Match[str]) -> str:
-        digits = re.sub(r"\D", "", match.group(0))
-        if digits.startswith("0033"):
-            digits = digits[2:]
-        if digits.startswith("33") and len(digits) > 9:
-            return f"plus trente-trois, {say_phone(digits[2:])}"
-        return say_phone(digits)
+        target = match.group(0).strip()
+        digits = re.sub(r"\D", "", target)
+        if code == "french":
+            if digits.startswith("0033"):
+                digits = digits[2:]
+            if digits.startswith("33") and len(digits) > 9:
+                return f"plus trente-trois, {say_phone(digits[2:], code)}"
+            return say_phone(digits, code)
+        spoken = say_phone(digits, code)
+        if target.startswith("+"):
+            return f"{words['plus']} {spoken}"
+        return spoken
 
     def postal(match: re.Match[str]) -> str:
-        return say_digits(match.group(0))
+        return say_digits(match.group(0), code)
+
+    def ordinal(match: re.Match[str]) -> str:
+        spoken = ordinal_to_words(int(match.group(1)), code)
+        return spoken if spoken is not None else match.group(0)
+
+    def decimal(match: re.Match[str]) -> str:
+        return f"{number_to_words(int(match.group(1)), code)} {words['decimal']} {say_digits(match.group(2), code)}"
 
     def integer(match: re.Match[str]) -> str:
         value = match.group(0)
         if len(value) > 9:
-            return say_digits(value)
-        return fr_number(int(value))
+            return say_digits(value, code)
+        return number_to_words(int(value), code)
 
-    def ordinal(match: re.Match[str]) -> str:
-        return fr_ordinal(int(match.group(1)))
-
-    def decimal(match: re.Match[str]) -> str:
-        return f"{fr_number(int(match.group(1)))} virgule {say_digits(match.group(2))}"
-
+    phone_re = {
+        "french": PHONE_RE,
+        "english": EN_PHONE_RE,
+        "spanish": ES_PHONE_RE,
+        "portuguese": PT_PHONE_RE,
+    }[code]
     text = EMAIL_RE.sub(email, text)
-    text = PHONE_RE.sub(phone, text)
+    text = phone_re.sub(phone, text)
+    if code == "portuguese":
+        text = CEP_RE.sub(lambda match: say_digits(re.sub(r"\D", "", match.group(0)), code), text)
     text = POSTAL_RE.sub(postal, text)
-    text = ORDINAL_RE.sub(ordinal, text)
-    text = DECIMAL_RE.sub(decimal, text)
+    text = _ordinal_re(code).sub(ordinal, text)
+    decimal_re = EN_DECIMAL_RE if code == "english" else DECIMAL_RE
+    text = decimal_re.sub(decimal, text)
     text = INTEGER_RE.sub(integer, text)
     return re.sub(r"\s+", " ", text).strip()
 
@@ -200,23 +640,20 @@ def normalize(text: str) -> str:
     return "\n".join(lines)
 
 
-def accent_warning(text: str) -> str | None:
-    """Flag French text stripped of diacritics.
-
-    Qwen3-TTS pronounces exactly what it reads, so an ASCII-only file makes it
-    say "mouille" instead of "mouillé". Cheap guard against mangled inputs.
-    """
-    if len(text) < 200:
+def accent_warning(text: str, lang: str = "french") -> str | None:
+    """Flag text stripped of diacritics in languages that need them."""
+    code = normalize_language(lang)
+    if code not in ("french", "spanish", "portuguese"):
         return None
-    if DIACRITICS_RE.search(text):
+    if len(text) < 200 or DIACRITICS_RE.search(text):
         return None
-    french_hits = len(FRENCH_WORDS_RE.findall(text))
-    if french_hits < 20:
+    words_re = {"french": FRENCH_WORDS_RE, "spanish": SPANISH_WORDS_RE, "portuguese": PORTUGUESE_WORDS_RE}[code]
+    if len(words_re.findall(text)) < 20:
         return None
+    names = {"french": "French", "spanish": "Spanish", "portuguese": "Portuguese"}
     return (
-        "warning: input has French function words but zero diacritics; "
-        "pronunciation will follow the raw spelling (mouille, charge, brule). "
-        "Check that the source file is UTF-8 with real accents."
+        f"warning: input looks like {names[code]} but has zero diacritics; "
+        "pronunciation will follow the raw spelling. Check that the source file is UTF-8 with real accents."
     )
 
 
@@ -238,7 +675,6 @@ def split_chunks(text: str, target: int, hard_max: int) -> list[tuple[str, bool]
         sentences = [s.strip() for s in SENTENCE_RE.findall(paragraph) if s.strip()]
         buf = ""
         for sentence in sentences:
-            # A single very long sentence is hard-split on commas, then on spaces.
             pieces = [sentence]
             if len(sentence) > hard_max:
                 pieces = [p.strip() for p in re.split(r"(?<=,)\s+", sentence) if p.strip()]

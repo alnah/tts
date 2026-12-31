@@ -16,6 +16,8 @@ Examples:
     # Voice design (VoiceDesign model)
     python -m tts book.md --model models/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit \
         --instruct "French female voice, 40, warm, slow pace." --lang french
+
+    # Supported languages: french, english, spanish, portuguese (aliases fr, en, es, pt, pt-br)
 """
 
 from __future__ import annotations
@@ -29,7 +31,13 @@ import numpy as np
 import soundfile as sf
 
 from .synthesis import concat_chunks, load_reference, synthesize_chunk
-from .text import accent_warning, expand_spoken_forms, normalize, split_chunks
+from .text import (
+    accent_warning,
+    expand_spoken_forms,
+    normalize,
+    normalize_language,
+    split_chunks,
+)
 
 
 def main() -> int:
@@ -37,7 +45,11 @@ def main() -> int:
     parser.add_argument("input", type=Path, help="Input text or markdown file.")
     parser.add_argument("-o", "--output", type=Path, help="Output wav (default: alongside input).")
     parser.add_argument("--model", required=True, help="Local model dir or HF repo id.")
-    parser.add_argument("--lang", default="auto", help="Language code, e.g. french (default: auto).")
+    parser.add_argument(
+        "--lang",
+        default="auto",
+        help="Language: auto, french, english, spanish, portuguese, or aliases fr, en, es, pt, pt-br (default: auto).",
+    )
     parser.add_argument("--voice", help="Preset speaker for CustomVoice models.")
     parser.add_argument("--instruct", help="Style (CustomVoice) or voice description (VoiceDesign).")
     parser.add_argument("--ref-audio", help="Reference audio for cloning (Base model).")
@@ -55,7 +67,7 @@ def main() -> int:
     parser.add_argument(
         "--say-numbers",
         action="store_true",
-        help="Spell emails, phone numbers and integers in French before synthesis.",
+        help="Spell emails, phone numbers, ordinals and numbers in the selected language before synthesis.",
     )
     parser.add_argument("--dry-run", action="store_true", help="Only print the chunk plan.")
     args = parser.parse_args()
@@ -72,11 +84,22 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
+    try:
+        lang = normalize_language(args.lang)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    if args.say_numbers and lang == "auto":
+        print(
+            "error: --say-numbers requires an explicit --lang (french, english, spanish, or portuguese).",
+            file=sys.stderr,
+        )
+        return 1
 
     text = normalize(args.input.read_text(encoding="utf-8"))
     if args.say_numbers:
-        text = expand_spoken_forms(text)
-    warning = accent_warning(text)
+        text = expand_spoken_forms(text, lang)
+    warning = accent_warning(text, lang)
     if warning:
         print(warning, file=sys.stderr)
     chunks = split_chunks(text, args.chunk_chars, args.hard_max)
@@ -112,7 +135,7 @@ def main() -> int:
                 text=chunk,
                 voice=args.voice,
                 instruct=args.instruct,
-                lang_code=args.lang,
+                lang_code=lang,
                 ref_audio=ref,
                 ref_text=args.ref_text if ref is not None else None,
                 temperature=args.temperature,
