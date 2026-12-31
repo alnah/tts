@@ -85,6 +85,24 @@ def test_normalize_strips_markdown() -> None:
     assert tts_text.normalize(raw) == "Title\n\nitem one\n\nbold line"
 
 
+def test_normalize_handles_markdown_constructs() -> None:
+    raw = """# Title
+
+See [the docs](https://example.com/a) and ![cover](cover.png).
+
+```python
+print("skip")
+```
+
+---
+
+| Name | Value |
+| --- | ---: |
+| A | 1 |
+"""
+    assert tts_text.normalize(raw) == ("Title\n\nSee the docs and cover.\n\nName Value\nA 1")
+
+
 def test_normalize_keeps_intraword_underscores() -> None:
     raw = "zoe_martin@example.com snake_case _italic_ __bold__"
     assert tts_text.normalize(raw) == "zoe_martin@example.com snake_case italic bold"

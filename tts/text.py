@@ -7,6 +7,10 @@ import re
 LIST_PREFIX_RE = re.compile(r"^\s*(?:[-*+\u2022]|\d+[.)])\s+")
 MARKDOWN_RE = re.compile(r"[*`#>]+")
 UNDERSCORE_EMPHASIS_RE = re.compile(r"(?<!\w)_+|_+(?!\w)")
+IMAGE_RE = re.compile(r"!\[([^\]]*)\]\([^)]*\)")
+LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]*\)")
+HORIZONTAL_RULE_RE = re.compile(r"^\s*(?:[-*_]\s*){3,}$")
+TABLE_SEPARATOR_RE = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$")
 DIACRITICS_RE = re.compile(r"[\u00e0-\u00ff\u0153\u00c0-\u0178]")
 FRENCH_WORDS_RE = re.compile(
     r"\b(?:le|la|les|de|des|du|et|est|un|une|dans|pour|que|qui|pas|avec|sur|au|aux|ce|cette|il|elle)\b",
@@ -673,12 +677,26 @@ def expand_spoken_forms(text: str, lang: str = "french") -> str:
 def normalize(text: str) -> str:
     """Strip markdown noise and collapse whitespace, keeping paragraph breaks."""
     lines: list[str] = []
+    fence: str | None = None
     for raw in text.splitlines():
         line = raw.strip()
+        if fence is not None:
+            if line.startswith(fence):
+                fence = None
+            continue
         if not line:
             if lines and lines[-1] != "":
                 lines.append("")
             continue
+        if line.startswith("```") or line.startswith("~~~"):
+            fence = line[:3]
+            continue
+        if HORIZONTAL_RULE_RE.match(line) or TABLE_SEPARATOR_RE.match(line):
+            continue
+        line = IMAGE_RE.sub(lambda match: match.group(1), line)
+        line = LINK_RE.sub(lambda match: match.group(1), line)
+        if "|" in line:
+            line = line.replace("|", " ")
         line = LIST_PREFIX_RE.sub("", line)
         line = MARKDOWN_RE.sub("", line)
         line = UNDERSCORE_EMPHASIS_RE.sub("", line)
