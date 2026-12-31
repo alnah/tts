@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 
 LIST_PREFIX_RE = re.compile(r"^\s*(?:[-*+\u2022]|\d+[.)])\s+")
 MARKDOWN_RE = re.compile(r"[*`#>]+")
@@ -11,19 +12,6 @@ IMAGE_RE = re.compile(r"!\[([^\]]*)\]\([^)]*\)")
 LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 HORIZONTAL_RULE_RE = re.compile(r"^\s*(?:[-*_]\s*){3,}$")
 TABLE_SEPARATOR_RE = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$")
-DIACRITICS_RE = re.compile(r"[\u00e0-\u00ff\u0153\u00c0-\u0178]")
-FRENCH_WORDS_RE = re.compile(
-    r"\b(?:le|la|les|de|des|du|et|est|un|une|dans|pour|que|qui|pas|avec|sur|au|aux|ce|cette|il|elle)\b",
-    re.IGNORECASE,
-)
-SPANISH_WORDS_RE = re.compile(
-    r"\b(?:el|la|los|las|de|del|que|y|en|un|una|por|para|con|no|se|su|sus|al|lo|como|mas|pero|es|son)\b",
-    re.IGNORECASE,
-)
-PORTUGUESE_WORDS_RE = re.compile(
-    r"\b(?:o|a|os|as|de|do|da|dos|das|que|e|em|no|na|um|uma|para|com|nao|por|seu|sua|mais|mas|como|ao)\b",
-    re.IGNORECASE,
-)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?:\+33|0033|0)[\s.-]?\d(?:[\s.-]?\d){8}\b")
 EN_PHONE_RE = re.compile(r"(?<!\w)(?:\+1[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}\b")
@@ -838,15 +826,17 @@ def normalize(text: str) -> str:
     return "\n".join(lines)
 
 
+def _has_diacritics(text: str) -> bool:
+    decomposed = unicodedata.normalize("NFD", text)
+    return any(unicodedata.combining(char) for char in decomposed)
+
+
 def accent_warning(text: str, lang: str = "french") -> str | None:
     """Flag text stripped of diacritics in languages that need them."""
     code = normalize_language(lang)
     if code not in ("french", "spanish", "portuguese"):
         return None
-    if len(text) < 200 or DIACRITICS_RE.search(text):
-        return None
-    words_re = {"french": FRENCH_WORDS_RE, "spanish": SPANISH_WORDS_RE, "portuguese": PORTUGUESE_WORDS_RE}[code]
-    if len(words_re.findall(text)) < 20:
+    if not any(char.isalpha() for char in text) or _has_diacritics(text):
         return None
     names = {"french": "French", "spanish": "Spanish", "portuguese": "Portuguese"}
     return (

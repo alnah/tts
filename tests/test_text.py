@@ -134,8 +134,12 @@ def test_accent_warning_ignores_accented_french() -> None:
     assert tts_text.accent_warning(text + "é") is None
 
 
-def test_accent_warning_ignores_short_text() -> None:
-    assert tts_text.accent_warning("le la les") is None
+def test_accent_warning_flags_short_text() -> None:
+    assert tts_text.accent_warning("Bonjour tout le monde") is not None
+
+
+def test_accent_warning_accepts_decomposed_accents() -> None:
+    assert tts_text.accent_warning("Bonjour, e\u0301cole.") is None
 
 
 def test_split_chunks_respects_target() -> None:
