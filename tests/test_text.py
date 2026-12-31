@@ -112,6 +112,18 @@ def test_split_chunks_marks_paragraph_breaks() -> None:
     assert chunks[1][1] is True
 
 
+def test_split_chunks_preserves_internal_dots() -> None:
+    text = (
+        "Pi vaut 3.14 environ. Contact zoe.martin@example.com ou https://example.com/a.b maintenant. M. Dupont arrive."
+    )
+    chunks = tts_text.split_chunks(text, target=1, hard_max=500)
+    assert [chunk for chunk, _ in chunks] == [
+        "Pi vaut 3.14 environ.",
+        "Contact zoe.martin@example.com ou https://example.com/a.b maintenant.",
+        "M. Dupont arrive.",
+    ]
+
+
 def test_split_chunks_hard_max() -> None:
     long_sentence = "mot " * 50 + "."
     chunks = tts_text.split_chunks(long_sentence, target=50, hard_max=60)

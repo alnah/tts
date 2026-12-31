@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import re
 
-SENTENCE_RE = re.compile(r"[^.!?\u2026]+[.!?\u2026]+[\"'\u00bb)\]]*|[^.!?\u2026]+$")
 LIST_PREFIX_RE = re.compile(r"^\s*(?:[-*+\u2022]|\d+[.)])\s+")
 MARKDOWN_RE = re.compile(r"[*_`#>]+")
 DIACRITICS_RE = re.compile(r"[\u00e0-\u00ff\u0153\u00c0-\u0178]")
@@ -30,6 +29,42 @@ CEP_RE = re.compile(r"(?<!\d)\d{5}-\d{3}(?!\d)")
 DECIMAL_RE = re.compile(r"(?<!\d)(\d+),(\d+)(?!\d)")
 EN_DECIMAL_RE = re.compile(r"(?<!\d)(\d+)\.(\d+)(?!\d)")
 INTEGER_RE = re.compile(r"(?<![\d.,])\d+(?!\d|[.,]\d|[a-zA-Z\u00e0-\u00ff])")
+
+CLOSING_PUNCTUATION = "\"'\u00bb)]"
+ABBREVIATIONS = frozenset(
+    {
+        "art",
+        "av",
+        "bd",
+        "cf",
+        "ch",
+        "dr",
+        "dra",
+        "env",
+        "etc",
+        "ex",
+        "fig",
+        "m",
+        "mlle",
+        "mm",
+        "mme",
+        "mr",
+        "mrs",
+        "ms",
+        "no",
+        "p",
+        "pp",
+        "pr",
+        "prof",
+        "sr",
+        "sra",
+        "srta",
+        "st",
+        "ste",
+        "vol",
+        "vs",
+    }
+)
 
 SUPPORTED_LANGUAGES = ("french", "english", "spanish", "portuguese")
 LANGUAGE_ALIASES = {
@@ -657,6 +692,54 @@ def accent_warning(text: str, lang: str = "french") -> str | None:
     )
 
 
+def _is_abbreviation(text: str, dot_index: int) -> bool:
+    prefix = text[:dot_index].rstrip()
+    if re.search(r"(?:[A-Za-z]\.)+[A-Za-z]$", prefix):
+        return True
+    match = re.search(r"([A-Za-z\u00c0-\u0178]+)$", prefix)
+    if match is None:
+        return False
+    token = match.group(1)
+    if len(token) == 1 and token.isupper():
+        return True
+    return token.lower() in ABBREVIATIONS
+
+
+def _split_sentences(paragraph: str) -> list[str]:
+    sentences: list[str] = []
+    start = 0
+    index = 0
+    length = len(paragraph)
+    while index < length:
+        char = paragraph[index]
+        if char not in ".!?\u2026":
+            index += 1
+            continue
+        end = index + 1
+        while end < length and paragraph[end] in ".!?\u2026":
+            end += 1
+        close = end
+        while close < length and paragraph[close] in CLOSING_PUNCTUATION:
+            close += 1
+        if close < length and not paragraph[close].isspace():
+            index = end
+            continue
+        if char == "." and end == index + 1 and _is_abbreviation(paragraph, index):
+            index = end
+            continue
+        sentence = paragraph[start:close].strip()
+        if sentence:
+            sentences.append(sentence)
+        while close < length and paragraph[close].isspace():
+            close += 1
+        start = close
+        index = close
+    tail = paragraph[start:].strip()
+    if tail:
+        sentences.append(tail)
+    return sentences
+
+
 def split_chunks(text: str, target: int, hard_max: int) -> list[tuple[str, bool]]:
     """Group sentences into chunks of about `target` characters.
 
@@ -672,7 +755,7 @@ def split_chunks(text: str, target: int, hard_max: int) -> list[tuple[str, bool]
             continue
         para_flag = pending_para_break
         pending_para_break = False
-        sentences = [s.strip() for s in SENTENCE_RE.findall(paragraph) if s.strip()]
+        sentences = _split_sentences(paragraph)
         buf = ""
         for sentence in sentences:
             pieces = [sentence]
