@@ -261,6 +261,13 @@ def test_expand_spoken_forms_languages(source: str, lang: str, expected: str) ->
     assert tts_text.expand_spoken_forms(source, lang) == expected
 
 
+def test_five_digit_numbers_followed_by_units_are_not_postal_codes() -> None:
+    assert tts_text.expand_spoken_forms("12000 euros", "french") == "douze mille euros"
+    assert tts_text.expand_spoken_forms("12000 personas", "spanish") == "doce mil personas"
+    assert tts_text.expand_spoken_forms("12000 pessoas", "portuguese") == "doze mil pessoas"
+    assert tts_text.expand_spoken_forms("12000 people", "english") == "twelve thousand people"
+
+
 def test_say_digits_languages() -> None:
     assert tts_text.say_digits("07", "english") == "zero seven"
     assert tts_text.say_digits("07", "spanish") == "cero siete"

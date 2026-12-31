@@ -30,6 +30,14 @@ EN_PHONE_RE = re.compile(r"(?<!\w)(?:\+1[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}
 ES_PHONE_RE = re.compile(r"(?<!\w)(?:\+34[\s.-]?)?(?:\d{3}[\s.-]?){2}\d{3}\b")
 PT_PHONE_RE = re.compile(r"(?<!\w)(?:\+55[\s.-]?)?(?:\(\d{2}\)|\d{2})[\s.-]?9?\d{4}[\s.-]?\d{4}\b")
 POSTAL_RE = re.compile(r"(?<![\d.,])\d{5}(?![\d.,])")
+POSTAL_UNIT_RE = re.compile(
+    r"^\s*(?:[€$£]|(?:"
+    r"euros?|dollars?|livres?|reais|pesos|personnes?|personas?|pessoas?|"
+    r"habitants?|habitantes?|people|persons?|years?|ans?|a\u00f1os?|anos?|"
+    r"km|kilos?|kg|metres?|metros?|meters?|miles?|millas?|milhas?"
+    r")\b)",
+    re.IGNORECASE,
+)
 CEP_RE = re.compile(r"(?<!\d)\d{5}-\d{3}(?!\d)")
 DECIMAL_RE = re.compile(r"(?<!\d)(\d+),(\d+)(?!\d)")
 EN_DECIMAL_RE = re.compile(r"(?<!\d)(\d+)\.(\d+)(?!\d)")
@@ -704,6 +712,9 @@ def expand_spoken_forms(text: str, lang: str = "french") -> str:
         return spoken
 
     def postal(match: re.Match[str]) -> str:
+        following = match.string[match.end() :]
+        if POSTAL_UNIT_RE.match(following):
+            return match.group(0)
         return say_digits(match.group(0), code)
 
     def ordinal(match: re.Match[str]) -> str:
