@@ -740,6 +740,29 @@ def _split_sentences(paragraph: str) -> list[str]:
     return sentences
 
 
+def _split_long_piece(piece: str, hard_max: int) -> list[str]:
+    pieces: list[str] = []
+    current = ""
+    for word in piece.split():
+        while len(word) > hard_max:
+            if current:
+                pieces.append(current)
+                current = ""
+            pieces.append(word[:hard_max])
+            word = word[hard_max:]
+        if not word:
+            continue
+        candidate = f"{current} {word}".strip() if current else word
+        if current and len(candidate) > hard_max:
+            pieces.append(current)
+            current = word
+        else:
+            current = candidate
+    if current:
+        pieces.append(current)
+    return pieces
+
+
 def split_chunks(text: str, target: int, hard_max: int) -> list[tuple[str, bool]]:
     """Group sentences into chunks of about `target` characters.
 
@@ -747,6 +770,7 @@ def split_chunks(text: str, target: int, hard_max: int) -> list[tuple[str, bool]
     """
     chunks: list[tuple[str, bool]] = []
     pending_para_break = False
+    limit = min(target, hard_max)
     for paragraph in text.split("\n"):
         paragraph = paragraph.strip()
         if not paragraph:
@@ -758,25 +782,17 @@ def split_chunks(text: str, target: int, hard_max: int) -> list[tuple[str, bool]
         sentences = _split_sentences(paragraph)
         buf = ""
         for sentence in sentences:
-            pieces = [sentence]
+            raw_pieces = [sentence]
             if len(sentence) > hard_max:
-                pieces = [p.strip() for p in re.split(r"(?<=,)\s+", sentence) if p.strip()]
+                raw_pieces = [p.strip() for p in re.split(r"(?<=,)\s+", sentence) if p.strip()]
+            pieces: list[str] = []
+            for raw_piece in raw_pieces:
+                if len(raw_piece) <= hard_max:
+                    pieces.append(raw_piece)
+                else:
+                    pieces.extend(_split_long_piece(raw_piece, hard_max))
             for piece in pieces:
-                if len(piece) > hard_max:
-                    words = piece.split()
-                    cur = ""
-                    pieces2 = []
-                    for w in words:
-                        if cur and len(cur) + len(w) + 1 > hard_max:
-                            pieces2.append(cur)
-                            cur = w
-                        else:
-                            cur = f"{cur} {w}".strip()
-                    if cur:
-                        pieces2.append(cur)
-                    pieces = [p for p in pieces if p != piece] + pieces2
-            for piece in pieces:
-                if buf and len(buf) + len(piece) + 1 > target:
+                if buf and len(buf) + len(piece) + 1 > limit:
                     chunks.append((buf, para_flag))
                     para_flag = False
                     buf = piece

@@ -130,6 +130,23 @@ def test_split_chunks_hard_max() -> None:
     assert all(len(chunk) <= 60 for chunk, _ in chunks)
 
 
+def test_split_chunks_hard_max_splits_long_tokens() -> None:
+    chunks = tts_text.split_chunks("x" * 150 + ".", target=50, hard_max=60)
+    assert all(len(chunk) <= 60 for chunk, _ in chunks)
+    assert "".join(chunk for chunk, _ in chunks) == "x" * 150 + "."
+
+
+def test_split_chunks_hard_max_after_comma_split() -> None:
+    sentence = ", ".join(["a" * 70, "b" * 80]) + "."
+    chunks = tts_text.split_chunks(sentence, target=50, hard_max=60)
+    assert all(len(chunk) <= 60 for chunk, _ in chunks)
+
+
+def test_split_chunks_hard_max_with_large_target() -> None:
+    chunks = tts_text.split_chunks("mot " * 40 + ".", target=500, hard_max=60)
+    assert all(len(chunk) <= 60 for chunk, _ in chunks)
+
+
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
