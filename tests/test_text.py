@@ -85,6 +85,11 @@ def test_normalize_strips_markdown() -> None:
     assert tts_text.normalize(raw) == "Title\n\nitem one\n\nbold line"
 
 
+def test_normalize_keeps_intraword_underscores() -> None:
+    raw = "zoe_martin@example.com snake_case _italic_ __bold__"
+    assert tts_text.normalize(raw) == "zoe_martin@example.com snake_case italic bold"
+
+
 def test_normalize_keeps_paragraph_breaks() -> None:
     assert tts_text.normalize("one\n\n\ntwo") == "one\n\ntwo"
 

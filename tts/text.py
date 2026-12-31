@@ -5,7 +5,8 @@ from __future__ import annotations
 import re
 
 LIST_PREFIX_RE = re.compile(r"^\s*(?:[-*+\u2022]|\d+[.)])\s+")
-MARKDOWN_RE = re.compile(r"[*_`#>]+")
+MARKDOWN_RE = re.compile(r"[*`#>]+")
+UNDERSCORE_EMPHASIS_RE = re.compile(r"(?<!\w)_+|_+(?!\w)")
 DIACRITICS_RE = re.compile(r"[\u00e0-\u00ff\u0153\u00c0-\u0178]")
 FRENCH_WORDS_RE = re.compile(
     r"\b(?:le|la|les|de|des|du|et|est|un|une|dans|pour|que|qui|pas|avec|sur|au|aux|ce|cette|il|elle)\b",
@@ -680,6 +681,7 @@ def normalize(text: str) -> str:
             continue
         line = LIST_PREFIX_RE.sub("", line)
         line = MARKDOWN_RE.sub("", line)
+        line = UNDERSCORE_EMPHASIS_RE.sub("", line)
         line = re.sub(r"\s+", " ", line).strip()
         if line:
             lines.append(line)
