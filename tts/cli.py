@@ -23,6 +23,7 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import sys
 import time
 from pathlib import Path
@@ -30,7 +31,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from .synthesis import concat_chunks, load_reference, synthesize_chunk
+from .synthesis import cache_signature, concat_chunks, load_reference, synthesize_chunk
 from .text import (
     accent_warning,
     expand_spoken_forms,
@@ -38,6 +39,16 @@ from .text import (
     normalize_language,
     split_chunks,
 )
+
+
+def file_fingerprint(path: str | None) -> str | None:
+    if not path:
+        return None
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        while block := handle.read(1 << 20):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def main() -> int:
@@ -127,6 +138,18 @@ def main() -> int:
     sample_rate = int(getattr(model, "sample_rate", 24000))
     model_type = getattr(model.config, "tts_model_type", "base")
     ref = load_reference(args.ref_audio, sample_rate)
+    cache_key = cache_signature(
+        model=args.model,
+        model_type=model_type,
+        sample_rate=sample_rate,
+        lang=lang,
+        voice=args.voice,
+        instruct=args.instruct,
+        temperature=args.temperature,
+        max_tokens=args.max_tokens,
+        ref_audio=file_fingerprint(args.ref_audio),
+        ref_text=args.ref_text if ref is not None else None,
+    )
     print(f"model={model_type} sample_rate={sample_rate} load={time.time() - t0:.1f}s")
 
     def generate_chunk(chunk: str, max_tokens: int) -> np.ndarray:
@@ -160,6 +183,7 @@ def main() -> int:
                 sample_rate,
                 overwrite=args.overwrite,
                 max_tokens=args.max_tokens,
+                cache_key=cache_key,
             )
         except ValueError:
             print(f"error: empty audio for chunk {i}", file=sys.stderr)

@@ -34,7 +34,7 @@ Cloud TTS costs money per character, sends text to a third party, and gives litt
 - The system must support three modes: preset voice plus style, voice design from a description, and voice cloning from reference audio plus transcript.
 - The system must accept `french`, `english`, `spanish`, `portuguese`, common aliases (`fr`, `en`, `es`, `pt`, `pt-br`), and `auto` for `--lang`, and reject unknown languages.
 - The system must split input into sentence-aligned chunks with configurable target and hard maximum sizes.
-- The system must cache each chunk wav and resume from existing chunks unless `--overwrite` is set.
+- The system must cache each chunk wav with a key derived from chunk text and synthesis parameters, resume from matching entries unless `--overwrite` is set, and regenerate stale entries.
 - The system must concatenate chunks with inter-chunk and paragraph pauses and normalise peak to 0.99.
 - The system must refuse a sampling temperature of zero or below.
 - The system must warn when French, Spanish, or Portuguese text has zero diacritics.

@@ -42,6 +42,56 @@ def test_synthesize_chunk_reuses_cache(tmp_path: Path) -> None:
     assert calls == 1
 
 
+def test_synthesize_chunk_invalidates_on_text_change(tmp_path: Path) -> None:
+    calls: list[str] = []
+
+    def generate(chunk: str, max_tokens: int) -> np.ndarray:
+        calls.append(chunk)
+        return np.ones(4, dtype=np.float32)
+
+    part = tmp_path / "0001.wav"
+    synthesis.synthesize_chunk(part, "Bonjour.", generate, 24000)
+    _, cached = synthesis.synthesize_chunk(part, "Salut.", generate, 24000)
+    assert cached is False
+    assert calls == ["Bonjour.", "Salut."]
+
+
+def test_synthesize_chunk_invalidates_on_cache_key_change(tmp_path: Path) -> None:
+    calls = 0
+
+    def generate(chunk: str, max_tokens: int) -> np.ndarray:
+        nonlocal calls
+        calls += 1
+        return np.ones(4, dtype=np.float32)
+
+    part = tmp_path / "0001.wav"
+    synthesis.synthesize_chunk(part, "Bonjour.", generate, 24000, cache_key="voice=a")
+    _, cached = synthesis.synthesize_chunk(part, "Bonjour.", generate, 24000, cache_key="voice=b")
+    assert cached is False
+    assert calls == 2
+
+
+def test_synthesize_chunk_regenerates_without_key_file(tmp_path: Path) -> None:
+    calls = 0
+
+    def generate(chunk: str, max_tokens: int) -> np.ndarray:
+        nonlocal calls
+        calls += 1
+        return np.ones(4, dtype=np.float32)
+
+    part = tmp_path / "0001.wav"
+    synthesis.synthesize_chunk(part, "Bonjour.", generate, 24000)
+    part.with_suffix(".key").unlink()
+    _, cached = synthesis.synthesize_chunk(part, "Bonjour.", generate, 24000)
+    assert cached is False
+    assert calls == 2
+
+
+def test_cache_signature_changes_with_parameters() -> None:
+    assert synthesis.cache_signature(model="a") != synthesis.cache_signature(model="b")
+    assert synthesis.cache_signature(model="a", voice=None) == synthesis.cache_signature(model="a", voice=None)
+
+
 def test_synthesize_chunk_overwrite_regenerates(tmp_path: Path) -> None:
     calls = 0
 

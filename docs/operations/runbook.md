@@ -15,8 +15,8 @@ A long batch can stop after minutes of work. A bad chunk can loop, produce wrong
 
 ## Resume and repair
 
-1. Chunk wavs live in `<output>.parts/`, named `0001.wav` and onward.
-2. After an interrupted run, rerun the same command. The tool reuses cached chunks.
+1. Chunk wavs live in `<output>.parts/`, named `0001.wav` and onward, with a matching `.key` sidecar.
+2. After an interrupted run, rerun the same command. The tool reuses cached chunks whose key still matches.
 3. For one bad chunk, delete only its wav and rerun.
 4. For full regeneration, pass `--overwrite` or delete `<output>.parts/`.
 5. For rollback, keep the previous output wav until the new one is verified. Move it back on failure.

@@ -61,7 +61,7 @@ Normalise input, optionally expand spoken forms, and split text into sentence-al
 - `chunk_token_cap(chunk)` returns `max(128, int(len(chunk) * 2.2) + 64)` unless `--max-tokens` overrides it.
 - `synthesize_chunk(part, chunk, generate_chunk, sample_rate, overwrite, max_tokens)` reads a cached wav or calls the generator, writes the cache file, and rejects empty audio.
 - `concat_chunks(chunks, sample_rate, pause_seconds, paragraph_pause_seconds)` concatenates chunk audio with pauses.
-- Cache files: `<output>.parts/NNNN.wav`, indexed from 1.
+- Cache files: `<output>.parts/NNNN.wav` plus a `.key` sidecar, indexed from 1. The key covers chunk text, sample rate, token cap, and synthesis parameters such as model, voice, language, reference audio, and temperature. Stale entries regenerate.
 
 ## Fixtures and fakes
 
