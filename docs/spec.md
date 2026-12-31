@@ -52,7 +52,7 @@ Cloud TTS costs money per character, sends text to a third party, and gives litt
 ## Acceptance criteria
 
 - `scripts/check.py` passes: format, lint, deadcode, typecheck, test, build, text, documentation drift, repository checks, and config.
-- Tests cover number spelling, ordinals, digits, phone pairs, spoken-form expansion, markdown normalisation, diacritics warning, language aliases and rejection, chunk splitting including paragraph breaks and hard maximum, and chunk generation, cache hit, overwrite, empty audio, and pause concatenation through a fake generator.
+- Tests cover number spelling, ordinals, digits, phone pairs, spoken-form expansion, markdown normalisation, diacritics warning, language aliases and rejection, chunk splitting including paragraph breaks and hard maximum, chunk generation, cache hit, overwrite, empty audio, pause concatenation through a fake generator, and the CLI synthesis loop through a fake model loader.
 - `python -m tts samples/sample_fr.md --model models/Qwen3-TTS-12Hz-1.7B-Base-8bit --dry-run` prints the chunk plan for `samples/sample_fr.md` without loading a model. The CLI accepts `--lang pt-br` and rejects unknown language codes.
 - A cached chunk wav in `<output>.parts/` is reused on the next run and regenerated with `--overwrite`.
 - `scripts/eval_emails.py` passes the golden text dataset in `evals/emails.jsonl` with score 1.0.

@@ -27,6 +27,7 @@ import hashlib
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -45,6 +46,12 @@ from .text import (
     normalize_language,
     split_chunks,
 )
+
+
+def load_tts_model(model_path: str) -> Any:
+    from mlx_audio.tts.utils import load_model
+
+    return load_model(model_path)
 
 
 def file_fingerprint(path: str | None) -> str | None:
@@ -137,10 +144,8 @@ def main() -> int:
     work_dir = args.work_dir or output.with_suffix(".parts")
     work_dir.mkdir(parents=True, exist_ok=True)
 
-    from mlx_audio.tts.utils import load_model
-
     t0 = time.time()
-    model = load_model(args.model)
+    model = load_tts_model(args.model)
     sample_rate = int(getattr(model, "sample_rate", 24000))
     model_type = getattr(model.config, "tts_model_type", "base")
     ref = load_reference(args.ref_audio, sample_rate)
