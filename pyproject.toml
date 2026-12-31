@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "tts"
 version = "0.1.0"
-description = "Local French TTS and voice cloning on Apple Silicon with Qwen3-TTS and MLX."
+description = "Local multilingual TTS and voice cloning on Apple Silicon with Qwen3-TTS and MLX."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

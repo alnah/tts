@@ -1,6 +1,6 @@
 # Local text to speech on Apple Silicon
 
-This repository runs local text to speech and voice cloning in French, English, Spanish, and Brazilian Portuguese with Qwen3-TTS 1.7B on MLX (`mlx-audio 0.6.5`). One operator uses it on an Apple M5 with 32 GB of memory. The workflow turns Markdown or text files into wav files, uses no CUDA, and calls no cloud service.
+This repository runs local text to speech and voice cloning in French, English, Spanish, and Brazilian Portuguese with Qwen3-TTS 1.7B on MLX (`mlx-audio 0.6.5`). One operator uses it on an Apple M5 with 32 GB of memory. The workflow turns Markdown or text files into wav files, uses no CUDA, and calls no cloud service. The CLI calls MLX directly and does not use a server.
 
 Read [AGENTS.md](AGENTS.md) before you edit. Read [docs/README.md](docs/README.md) for the documentation map.
 
@@ -18,7 +18,7 @@ The project targets batch audiobook generation. It supports three modes: preset 
 | `docs/architecture/` | Diagrams |
 | `docs/quality/` | Coding, testing, review, security, and improvement rules |
 | `docs/operations/runbook.md` | Generation, resume, repair, and rollback |
-| `tests/` | Unit tests for text helpers and chunk planning |
+| `tests/` | Unit tests for text, synthesis, CLI, and gates |
 | `samples/`, `ref/` | Test inputs, reference transcripts, and metadata |
 | `models/`, `out/`, `.venv/` | Local only, ignored by Git |
 
@@ -26,7 +26,7 @@ The project targets batch audiobook generation. It supports three modes: preset 
 
 | Path | Content |
 | --- | --- |
-| `.venv` | Python 3.13 + `mlx-audio`, `soundfile`, `fastapi`, `uvicorn` |
+| `.venv` | Python 3.13 + `mlx-audio`, `soundfile`, `numpy` |
 | `models/Qwen3-TTS-12Hz-1.7B-Base-8bit` | Voice cloning, fast (default) |
 | `models/Qwen3-TTS-12Hz-1.7B-Base-bf16` | Voice cloning, maximum fidelity |
 | `models/Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit` | 9 preset speakers + emotion/style instruction |
@@ -49,7 +49,7 @@ The workflow also needs a clear text layer. Diacritics change meaning in French,
 ### Quick start
 
 ```bash
-cd ~/workspace/tts && uv sync --group dev --extra tts && source .venv/scripts/activate
+cd ~/workspace/tts && uv sync --group dev --extra tts && source .venv/bin/activate
 ```
 
 `--extra tts` installs `mlx-audio`, which runs only on Apple Silicon. `scripts/check.py` runs every gate.
@@ -95,7 +95,7 @@ python -m tts book.md \
   --lang french -o out/book.wav
 ```
 
-If you omit `--ref-text`, the tool falls back to speaker-embedding-only cloning (x-vector). This still works and is slightly less faithful. It also avoids transcript risk. The CLI requires both options. The raw CLI does not.
+`--ref-audio` requires `--ref-text`. The CLI rejects the run before synthesis when the transcript is missing.
 
 ### Use a preset voice with CustomVoice
 
@@ -133,18 +133,6 @@ Then reuse the voice as a clone reference for consistency across books.
 - `--temperature` and `--max-tokens` override sampling.
 
 The tool keeps per-chunk wav files in `<output>.parts/`. Delete one file to regenerate only that chunk.
-
-### Call the OpenAI-compatible API
-
-```bash
-mlx_audio.server --host 127.0.0.1 --port 8000 &
-curl -X POST http://127.0.0.1:8000/v1/audio/speech \
-  -H "Content-Type: application/json" \
-  -d '{"model":"models/Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit","input":"Bonjour.","voice":"Ryan","lang_code":"french","response_format":"wav"}' \
-  --output out/api.wav
-```
-
-The endpoint also accepts `instruct`, `ref_audio`, and `ref_text`. It does not stream.
 
 ## Performance on an M5 with 32 GB
 
