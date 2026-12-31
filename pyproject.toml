@@ -38,7 +38,7 @@ packages = ["tts"]
 [tool.ruff]
 line-length = 120
 target-version = "py313"
-exclude = [".venv", "models", "out", "dist", "build", "scripts/repo_checks.py", "scripts/tdd_gate.py", "scripts/test_tdd_gate.py", "scripts/eval_emails.py"]
+exclude = [".venv", "models", "out", "dist", "build"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -60,8 +60,12 @@ files = [
   "scripts/build.py",
   "scripts/deadcode.py",
   "scripts/run_tool.py",
+  "scripts/repo_checks.py",
+  "scripts/tdd_gate.py",
+  "scripts/test_tdd_gate.py",
+  "scripts/eval_emails.py",
 ]
-exclude = ["^scripts/(repo_checks|tdd_gate|test_tdd_gate|eval_emails)\\.py$", "^\\.venv/", "^models/", "^out/"]
+exclude = ["^\\.venv/", "^models/", "^out/"]
 
 [[tool.mypy.overrides]]
 module = ["mlx_audio.*", "soundfile"]
@@ -84,6 +88,7 @@ source = ["tts"]
 
 [tool.coverage.report]
 show_missing = true
+fail_under = 85
 
 [tool.vulture]
 paths = ["tts", "tests"]

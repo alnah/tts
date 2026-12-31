@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Deterministic TDD phase gate for a single implementation session."""
+
 import argparse
 import fnmatch
 import hashlib
@@ -8,38 +9,45 @@ import os
 import re
 import subprocess
 import sys
-from datetime import datetime, timezone
+from collections.abc import Iterator
+from datetime import UTC, datetime
+from typing import Any, NoReturn, cast
 
 STATE_DIR = ".tdd"
 STATE_FILE = os.path.join(STATE_DIR, "state.json")
 EVIDENCE_DIR = os.path.join(STATE_DIR, "evidence")
 IGNORED_DIRS = {".git", ".tdd", "node_modules", ".venv", "venv", "dist", "build", "target"}
 
-def git(*args):
+
+def git(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["git", *args], capture_output=True, text=True)
 
-def root():
+
+def root() -> str:
     r = git("rev-parse", "--show-toplevel")
     if r.returncode != 0:
         print("not a git repository", file=sys.stderr)
         sys.exit(2)
     return r.stdout.strip()
 
-def load_state(base):
+
+def load_state(base: str) -> dict[str, Any]:
     path = os.path.join(base, STATE_FILE)
     if not os.path.exists(path):
         print("no TDD session. Run start first.", file=sys.stderr)
         sys.exit(2)
-    return json.load(open(path, encoding="utf-8"))
+    return cast(dict[str, Any], json.load(open(path, encoding="utf-8")))
 
-def save_state(base, state):
+
+def save_state(base: str, state: dict[str, Any]) -> None:
     os.makedirs(os.path.join(base, STATE_DIR), exist_ok=True)
-    state["updated"] = datetime.now(timezone.utc).isoformat()
+    state["updated"] = datetime.now(UTC).isoformat()
     with open(os.path.join(base, STATE_FILE), "w", encoding="utf-8") as f:
         json.dump(state, f, indent=2, sort_keys=True)
         f.write("\n")
 
-def pattern_to_regex(pattern):
+
+def pattern_to_regex(pattern: str) -> re.Pattern[str]:
     out = ""
     i = 0
     while i < len(pattern):
@@ -60,7 +68,8 @@ def pattern_to_regex(pattern):
         i += 1
     return re.compile("^" + out + "$")
 
-def is_test(path, patterns):
+
+def is_test(path: str, patterns: list[str]) -> bool:
     path = path.replace(os.sep, "/")
     for pat in patterns:
         pat = pat.replace(os.sep, "/")
@@ -70,7 +79,8 @@ def is_test(path, patterns):
             return True
     return False
 
-def changed_files(base, base_ref):
+
+def changed_files(base: str, base_ref: str) -> list[str]:
     result = set()
     diff = git("diff", "--name-only", "--diff-filter=ACMRD", base_ref, "--")
     for line in diff.stdout.splitlines():
@@ -82,7 +92,8 @@ def changed_files(base, base_ref):
             result.add(line.strip())
     return sorted(result)
 
-def walk_files(base):
+
+def walk_files(base: str) -> Iterator[tuple[str, str]]:
     for current, dirs, names in os.walk(base):
         dirs[:] = [d for d in dirs if d not in IGNORED_DIRS]
         for name in names:
@@ -90,7 +101,8 @@ def walk_files(base):
             rel = os.path.relpath(path, base).replace(os.sep, "/")
             yield path, rel
 
-def test_hashes(base, patterns):
+
+def test_hashes(base: str, patterns: list[str]) -> dict[str, str]:
     hashes = {}
     for path, rel in walk_files(base):
         if is_test(rel, patterns):
@@ -98,10 +110,12 @@ def test_hashes(base, patterns):
             hashes[rel] = h
     return hashes
 
-def run_cmd(base, command):
+
+def run_cmd(base: str, command: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(command, shell=True, cwd=base, capture_output=True, text=True)
 
-def write_log(base, name, result):
+
+def write_log(base: str, name: str, result: subprocess.CompletedProcess[str]) -> str:
     os.makedirs(os.path.join(base, EVIDENCE_DIR), exist_ok=True)
     path = os.path.join(base, EVIDENCE_DIR, name)
     with open(path, "w", encoding="utf-8") as f:
@@ -114,11 +128,13 @@ def write_log(base, name, result):
     os.chmod(path, 0o600)
     return os.path.relpath(path, base)
 
-def fail(message, code=1):
+
+def fail(message: str, code: int = 1) -> NoReturn:
     print(message, file=sys.stderr)
     sys.exit(code)
 
-def cmd_start(args, base):
+
+def cmd_start(args: argparse.Namespace, base: str) -> None:
     if git("status", "--porcelain", "--untracked-files=all").stdout.strip():
         fail("working tree not clean. Commit or stash changes before start.")
     head = git("rev-parse", "HEAD")
@@ -140,7 +156,8 @@ def cmd_start(args, base):
     print("TDD started in red phase.")
     print("Allowed changes in red: tests only.")
 
-def cmd_red(args, base):
+
+def cmd_red(args: argparse.Namespace, base: str) -> None:
     state = load_state(base)
     if state["phase"] != "red":
         fail(f"phase is {state['phase']}, expected red")
@@ -167,7 +184,8 @@ def cmd_red(args, base):
     print("Evidence: " + log)
     print("Next: green phase, tests are read-only.")
 
-def cmd_green(args, base):
+
+def cmd_green(args: argparse.Namespace, base: str) -> None:
     state = load_state(base)
     if state["phase"] != "green":
         fail(f"phase is {state['phase']}, expected green")
@@ -198,7 +216,8 @@ def cmd_green(args, base):
     print("Green confirmed: focused test and project check passed.")
     print("Next: refactor phase, tests remain read-only.")
 
-def cmd_refactor(args, base):
+
+def cmd_refactor(args: argparse.Namespace, base: str) -> None:
     state = load_state(base)
     if state["phase"] != "refactor":
         fail(f"phase is {state['phase']}, expected refactor")
@@ -215,7 +234,8 @@ def cmd_refactor(args, base):
     print("Refactor check passed. Ready for fresh review.")
     print("No test file changed during the cycle.")
 
-def cmd_review(args, base):
+
+def cmd_review(args: argparse.Namespace, base: str) -> None:
     state = load_state(base)
     os.makedirs(os.path.join(base, EVIDENCE_DIR), exist_ok=True)
     changed = changed_files(base, state["base"])
@@ -241,7 +261,8 @@ def cmd_review(args, base):
         "",
         "## Fresh review rule",
         "",
-        "Give this file, the diff, the tests, the contracts, and the repository rules to a fresh session. Do not give it the author's chat history. The reviewer reports findings; a human decides and merges.",
+        "Give this file, the diff, the tests, the contracts, and the repository rules to a fresh session. "
+        "Do not give it the author's chat history. The reviewer reports findings; a human decides and merges.",
     ]
     with open(os.path.join(base, EVIDENCE_DIR, "review.diff"), "w", encoding="utf-8") as f:
         f.write(diff.stdout or "")
@@ -251,18 +272,25 @@ def cmd_review(args, base):
     print(os.path.relpath(md_path, base))
     print(os.path.relpath(diff_path, base))
 
-def cmd_status(args, base):
+
+def cmd_status(args: argparse.Namespace, base: str) -> None:
     state = load_state(base)
     changed = changed_files(base, state["base"])
-    print(json.dumps({
-        "feature": state["feature"],
-        "phase": state["phase"],
-        "base": state["base"],
-        "attempts": state["attempts"],
-        "changed_files": changed,
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "feature": state["feature"],
+                "phase": state["phase"],
+                "base": state["base"],
+                "attempts": state["attempts"],
+                "changed_files": changed,
+            },
+            indent=2,
+        )
+    )
 
-def main():
+
+def main() -> None:
     parser = argparse.ArgumentParser(description="Deterministic TDD phase gate")
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("start")
@@ -273,12 +301,19 @@ def main():
     p.add_argument("--red-failure-regex", default="")
     p.add_argument("--max-attempts", type=int, default=3)
     p.set_defaults(func=cmd_start)
-    for name, fn in [("red", cmd_red), ("green", cmd_green), ("refactor", cmd_refactor), ("review", cmd_review), ("status", cmd_status)]:
+    for name, fn in [
+        ("red", cmd_red),
+        ("green", cmd_green),
+        ("refactor", cmd_refactor),
+        ("review", cmd_review),
+        ("status", cmd_status),
+    ]:
         p = sub.add_parser(name)
         p.set_defaults(func=fn)
     args = parser.parse_args()
     base = root()
     args.func(args, base)
+
 
 if __name__ == "__main__":
     main()

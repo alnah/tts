@@ -73,7 +73,7 @@ Coverage shows which lines ran. It does not show whether the assertions are usef
 
 ## Default quality settings
 
-- Coverage: no fixed threshold at the start. Review uncovered paths in each change.
+- Coverage: the project gate requires at least 85% branch coverage. Review uncovered paths in each change.
 - Mutation testing: add it for critical text rules when the suite is stable.
 - Model tests: keep them separate and local.
 

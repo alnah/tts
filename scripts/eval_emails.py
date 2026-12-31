@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Golden evaluation for spoken forms: text checks and optional audio/ASR checks."""
+
 from __future__ import annotations
 
 import argparse
@@ -184,7 +185,10 @@ def main() -> int:
         )
         threshold = args.threshold if args.threshold is not None else 0.6
         audio_score = audio_report["passed"] / audio_report["total"]
-        print(f"audio score: {audio_report['passed']}/{audio_report['total']} = {audio_score:.2f} (threshold {threshold:.2f})")
+        print(
+            f"audio score: {audio_report['passed']}/{audio_report['total']} = "
+            f"{audio_score:.2f} (threshold {threshold:.2f})"
+        )
         ok = ok and audio_score >= threshold
         report = {"text": report, "audio": audio_report, "threshold": threshold}
 
