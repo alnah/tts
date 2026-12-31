@@ -333,10 +333,18 @@ def fr_number(n: int) -> str:
     for value, label in ((1_000_000_000, "milliard"), (1_000_000, "million"), (1000, "mille")):
         if n >= value:
             count, rest = divmod(n, value)
-            head = "" if (value == 1000 and count == 1) else f"{fr_number(count)} "
-            word = label if count == 1 or value == 1000 else f"{label}s"
             if value == 1000:
+                if count == 1:
+                    head = ""
+                else:
+                    count_words = fr_number(count)
+                    if count_words.endswith(("cents", "vingts")):
+                        count_words = count_words[:-1]
+                    head = f"{count_words} "
                 word = "mille"
+            else:
+                head = f"{fr_number(count)} "
+                word = label if count == 1 else f"{label}s"
             tail = f" {fr_number(rest)}" if rest else ""
             return f"{head}{word}{tail}".strip()
     return _fr_below_1000(n)
@@ -351,6 +359,8 @@ def fr_ordinal(n: int) -> str:
         return f"{words[:-4]}cinquième"
     if words.endswith("neuf"):
         return f"{words[:-4]}neuvième"
+    if words.endswith(("cents", "millions", "milliards")):
+        return f"{words[:-1]}ième"
     if words.endswith("vingts"):
         return f"{words[:-1]}ième"
     if words.endswith("et un"):
@@ -446,6 +456,15 @@ def _es_below_1000(n: int) -> str:
     return prefix if rest == 0 else f"{prefix} {_es_below_100(rest)}"
 
 
+def _es_before_noun(n: int) -> str:
+    word = es_number(n)
+    if word == "veintiuno":
+        return "veintiún"
+    if word.endswith("uno"):
+        return f"{word[:-3]}un"
+    return word
+
+
 def es_number(n: int) -> str:
     """Spell an integer in Spanish."""
     if n < 0:
@@ -456,10 +475,10 @@ def es_number(n: int) -> str:
         return _es_below_1000(n)
     if n >= 1_000_000:
         count, rest = divmod(n, 1_000_000)
-        head = "un millón" if count == 1 else f"{es_number(count)} millones"
+        head = "un millón" if count == 1 else f"{_es_before_noun(count)} millones"
         return head if rest == 0 else f"{head} {es_number(rest)}"
     count, rest = divmod(n, 1000)
-    head = "mil" if count == 1 else f"{es_number(count)} mil"
+    head = "mil" if count == 1 else f"{_es_before_noun(count)} mil"
     return head if rest == 0 else f"{head} {es_number(rest)}"
 
 
@@ -494,6 +513,10 @@ def pt_number(n: int) -> str:
         return "zero"
     if n < 1000:
         return _pt_below_1000(n)
+    if n >= 1_000_000_000:
+        count, rest = divmod(n, 1_000_000_000)
+        head = "um bilhão" if count == 1 else f"{pt_number(count)} bilhões"
+        return head if rest == 0 else f"{head} {pt_number(rest)}"
     if n >= 1_000_000:
         count, rest = divmod(n, 1_000_000)
         head = "um milhão" if count == 1 else f"{pt_number(count)} milhões"

@@ -21,6 +21,8 @@ from tts import text as tts_text
         (1000, "mille"),
         (1001, "mille un"),
         (2000, "deux mille"),
+        (80000, "quatre-vingt mille"),
+        (200000, "deux cent mille"),
         (1000000, "un million"),
         (2000000, "deux millions"),
         (-5, "moins cinq"),
@@ -39,6 +41,7 @@ def test_fr_number(value: int, expected: str) -> None:
         (9, "neuvième"),
         (21, "vingt et unième"),
         (80, "quatre-vingtième"),
+        (200, "deux centième"),
     ],
 )
 def test_fr_ordinal(value: int, expected: str) -> None:
@@ -206,10 +209,14 @@ def test_normalize_language_rejects_unknown() -> None:
         (31, "spanish", "treinta y uno"),
         (101, "spanish", "ciento uno"),
         (1_000_000, "spanish", "un millón"),
+        (21000, "spanish", "veintiún mil"),
+        (31000, "spanish", "treinta y un mil"),
         (21, "portuguese", "vinte e um"),
         (101, "portuguese", "cento e um"),
         (1001, "portuguese", "mil e um"),
         (1_000_000, "portuguese", "um milhão"),
+        (1_000_000_000, "portuguese", "um bilhão"),
+        (2_000_000_000, "portuguese", "dois bilhões"),
     ],
 )
 def test_number_to_words_languages(n: int, lang: str, expected: str) -> None:
