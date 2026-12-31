@@ -56,7 +56,7 @@ Normalise input, optionally expand spoken forms, and split text into sentence-al
 
 - CLI flags: input path, `--model`, `--lang`, `--voice`, `--instruct`, `--ref-audio`, `--ref-text`, chunking and pause options, sampling overrides, cache options, `--say-numbers`, and `--dry-run`.
 - `--lang` accepts `auto`, `french`, `english`, `spanish`, `portuguese`, and aliases. `--say-numbers` requires an explicit language.
-- `--ref-audio` requires `--ref-text`. Temperature must be greater than zero.
+- `--ref-audio` requires `--ref-text`. Temperature must be finite and greater than zero. Token and chunk limits must be positive and pauses must be non-negative.
 - `split_chunks(text, target, hard_max) -> list[(chunk_text, paragraph_break_before)]`.
 - `chunk_token_cap(chunk)` returns `max(128, int(len(chunk) * 2.2) + 64)` unless `--max-tokens` overrides it.
 - `synthesize_chunk(part, chunk, generate_chunk, sample_rate, overwrite, max_tokens)` reads a cached wav or calls the generator, writes the cache file, and rejects empty audio.

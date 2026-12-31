@@ -921,6 +921,8 @@ def split_chunks(text: str, target: int, hard_max: int) -> list[tuple[str, bool]
 
     Returns a list of (chunk_text, paragraph_break_before) tuples.
     """
+    if target <= 0 or hard_max <= 0:
+        raise ValueError("target and hard_max must be positive")
     chunks: list[tuple[str, bool]] = []
     pending_para_break = False
     limit = min(target, hard_max)

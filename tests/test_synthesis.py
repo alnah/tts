@@ -188,6 +188,14 @@ def test_synthesize_chunk_max_tokens_override(tmp_path: Path) -> None:
     assert seen == [512]
 
 
+def test_synthesize_chunk_rejects_non_positive_max_tokens(tmp_path: Path) -> None:
+    def generate(chunk: str, max_tokens: int) -> np.ndarray:
+        return np.ones(4, dtype=np.float32)
+
+    with pytest.raises(ValueError, match="max_tokens"):
+        synthesis.synthesize_chunk(tmp_path / "0001.wav", "Bonjour.", generate, 24000, max_tokens=0)
+
+
 def test_synthesize_chunk_rejects_empty_audio(tmp_path: Path) -> None:
     def generate(chunk: str, max_tokens: int) -> np.ndarray:
         return np.zeros(0, dtype=np.float32)

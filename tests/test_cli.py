@@ -45,6 +45,26 @@ def test_cli_say_numbers_requires_language(tmp_path: Path) -> None:
     assert "--say-numbers requires an explicit --lang" in result.stderr
 
 
+@pytest.mark.parametrize(
+    ("extra", "message"),
+    [
+        (["--temperature", "nan"], "temperature"),
+        (["--temperature", "inf"], "temperature"),
+        (["--max-tokens", "0"], "--max-tokens"),
+        (["--chunk-chars", "0"], "--chunk-chars"),
+        (["--hard-max", "0"], "--hard-max"),
+        (["--pause", "-1"], "--pause"),
+        (["--paragraph-pause", "-1"], "paragraph-pause"),
+    ],
+)
+def test_cli_rejects_invalid_numeric_options(tmp_path: Path, extra: list[str], message: str) -> None:
+    source = tmp_path / "sample.txt"
+    source.write_text("", encoding="utf-8")
+    result = run_cli(str(source), "--model", "fake", "--dry-run", *extra)
+    assert result.returncode == 1
+    assert message in result.stderr
+
+
 def test_cli_synthesis_loop_uses_fake_model_and_cache(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

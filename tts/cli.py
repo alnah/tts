@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import math
 import sys
 import time
 from pathlib import Path
@@ -96,17 +97,33 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="Only print the chunk plan.")
     args = parser.parse_args()
 
+    if args.temperature is not None and (not math.isfinite(args.temperature) or args.temperature <= 0):
+        print(
+            "error: --temperature must be finite and greater than zero. "
+            "Zero makes this model loop; use the default (0.9) or 0.6-1.0.",
+            file=sys.stderr,
+        )
+        return 1
+    if args.max_tokens is not None and args.max_tokens <= 0:
+        print("error: --max-tokens must be greater than zero.", file=sys.stderr)
+        return 1
+    if args.chunk_chars <= 0:
+        print("error: --chunk-chars must be greater than zero.", file=sys.stderr)
+        return 1
+    if args.hard_max <= 0:
+        print("error: --hard-max must be greater than zero.", file=sys.stderr)
+        return 1
+    if args.pause < 0:
+        print("error: --pause must be non-negative.", file=sys.stderr)
+        return 1
+    if args.paragraph_pause < 0:
+        print("error: --paragraph-pause must be non-negative.", file=sys.stderr)
+        return 1
     if not args.input.is_file():
         print(f"error: input not found: {args.input}", file=sys.stderr)
         return 1
     if args.ref_audio and not args.ref_text:
         print("error: --ref-audio requires --ref-text (ICL cloning).", file=sys.stderr)
-        return 1
-    if args.temperature is not None and args.temperature <= 0:
-        print(
-            "error: --temperature 0 makes this model loop and emit minutes of audio. Use the default (0.9) or 0.6-1.0.",
-            file=sys.stderr,
-        )
         return 1
     try:
         lang = normalize_language(args.lang)

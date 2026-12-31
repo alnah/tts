@@ -85,7 +85,9 @@ def synthesize_chunk(
     cache_key: str | None = None,
 ) -> tuple[np.ndarray, bool]:
     """Return chunk audio from cache or generator, writing the cache file."""
-    cap = max_tokens or chunk_token_cap(chunk)
+    if max_tokens is not None and max_tokens <= 0:
+        raise ValueError("max_tokens must be greater than zero")
+    cap = chunk_token_cap(chunk) if max_tokens is None else max_tokens
     key = chunk_cache_key(chunk, sample_rate, cap, cache_key)
     key_path = part.with_suffix(".key")
     if part.exists() and key_path.is_file() and key_path.read_text(encoding="utf-8").strip() == key and not overwrite:
